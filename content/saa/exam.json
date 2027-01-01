@@ -1,0 +1,43 @@
+{
+  "label": "AWS SAA",
+  "name": "AWS Solutions Architect Associate",
+  "color": "orange",
+  "passPercent": 72,
+  "order": 1,
+  "source": {
+    "name": "tainguyensieure.com",
+    "url": "https://tainguyensieure.com"
+  },
+  "quizzes": [
+    {
+      "id": "quiz-1",
+      "title": "Quiz 1",
+      "questionCount": 65
+    },
+    {
+      "id": "quiz-2",
+      "title": "Quiz 2",
+      "questionCount": 65
+    },
+    {
+      "id": "quiz-3",
+      "title": "Quiz 3",
+      "questionCount": 65
+    },
+    {
+      "id": "quiz-4",
+      "title": "Quiz 4",
+      "questionCount": 65
+    },
+    {
+      "id": "quiz-5",
+      "title": "Quiz 5",
+      "questionCount": 65
+    },
+    {
+      "id": "quiz-6",
+      "title": "Quiz 6",
+      "questionCount": 65
+    }
+  ]
+}

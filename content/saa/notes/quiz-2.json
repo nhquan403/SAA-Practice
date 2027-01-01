@@ -1,0 +1,587 @@
+{
+  "intro": "<p> Tổng hợp từ toàn bộ 65 câu của Quiz 2, kèm giải thích vì sao đáp án đúng và những mẹo nhận diện. Thẻ <span class=\"ref\">Q1</span> là số câu gốc để bạn tra ngược lại. Quiz 2 lệch chủ đề khá nhiều so với Quiz 1 — nhiều dịch vụ ở đây lần đầu xuất hiện, xem mục 14. </p>",
+  "sections": [
+    {
+      "title": "HPC & placement group",
+      "html": "<ul> <li><strong>Cluster placement group</strong> gom các instance lại thật gần nhau trong <em>cùng một AZ</em>, cho độ trễ giữa các node thấp nhất và băng thông cao nhất. Đề nói <em>HPC</em>, <em>inter-node performance</em>, <em>single AZ</em> là chỉ điểm thẳng vào nó. Nhớ thêm hai loại kia để loại trừ: <em>spread</em> tách máy ra để giảm rủi ro hỏng chung, <em>partition</em> chia thành nhóm cho hệ phân tán lớn. <span class=\"ref\">Q1</span> </li> <li class=\"key\"><strong>EC2 instance store</strong> là đáp án khi đề đòi <em>block storage, độ trễ thấp, hàng triệu giao dịch mỗi giây</em> — và điểm mấu chốt cho phép chọn nó là câu <em>\"dữ liệu đã được nhân bản sang các instance khác nên mất một máy không mất dữ liệu\"</em>. Chính câu đó gỡ bỏ nhược điểm duy nhất của instance store là dữ liệu bay khi stop. <span class=\"ref\">Q2</span></li> <li><strong>FSx for Lustre</strong> là hệ thống file song song hiệu năng cao dành cho HPC và machine learning, và nó <em>tích hợp thẳng với S3</em>: dữ liệu nóng nằm trên Lustre lúc chạy, dữ liệu nguội đẩy về S3 cho rẻ. Đề nhắc <em>Lustre client</em>, <em>parallel storage</em>, hoặc cặp nóng–nguội thì chọn cặp FSx for Lustre + S3. <span class=\"ref\">Q5, Q10, Q34</span></li> </ul>"
+    },
+    {
+      "title": "Lưu trữ dùng chung & Windows",
+      "html": "<ul> <li class=\"key\">Đây là bẫy lặp lại nhiều nhất Quiz 2: <strong>EBS chỉ gắn được vào một instance</strong>. Khi ứng dụng được đưa lên Auto Scaling group nhiều máy, mỗi máy có EBS riêng nên người dùng <em>chỉ thấy được một phần tài liệu</em>. Cách chữa là chuyển sang <strong>EFS</strong> để mọi instance cùng đọc ghi một nơi. <span class=\"ref\">Q6, Q46</span></li> <li><strong>FSx for Windows File Server</strong> xuất hiện dày đặc, nhận diện qua ba dấu hiệu: thay thế <em>NAS/file share của Windows</em> <span class=\"ref\">Q4</span>, cần <em>Active Directory</em> để xác thực như cũ <span class=\"ref\">Q18</span>, và cần <em>shared storage cho Windows failover cluster</em> chạy Multi-AZ <span class=\"ref\">Q48</span>.</li> <li><strong>Storage Gateway</strong> có ba kiểu và Quiz 2 hỏi cả ba, phải phân biệt được: <ul> <li><strong>File Gateway</strong> khi nguồn là <em>file share NFS/SMB</em>, mục tiêu là giảm chỗ chứa tại chỗ hoặc sao lưu lên S3. <span class=\"ref\">Q17, Q19</span></li> <li><strong>Volume Gateway chế độ cached</strong> khi nguồn là <em>block storage qua iSCSI</em>: dữ liệu chính nằm trên AWS, chỉ phần hay dùng được giữ lại tại chỗ để truy cập nhanh. Đề Q44 mô tả đúng cảnh này — hết dung lượng local nhưng vẫn cần độ trễ thấp cho ảnh hay xem. <span class=\"ref\">Q44</span></li> <li>Chế độ <em>stored</em> thì ngược lại: toàn bộ dữ liệu giữ tại chỗ, chỉ sao lưu lên AWS. </li> </ul> </li> </ul>"
+    },
+    {
+      "title": "Mạng & kết nối riêng",
+      "html": "<ul> <li class=\"key\"><strong>Transit Gateway</strong> là đáp án mỗi khi đề nói <em>\"thêm nhiều account mới cũng cần nối về on-premises\"</em> với <em>ít công vận hành nhất</em>. Lý do: nối từng VPC bằng peering hoặc dựng riêng Direct Connect cho mỗi account sẽ bùng nổ số kết nối, còn Transit Gateway gom tất cả về một trung tâm rồi gắn một Direct Connect gateway vào đó. Đề hỏi dạng này <strong>2 lần</strong>. <span class=\"ref\">Q11, Q45</span></li> <li>Về độ bền của Direct Connect, thứ tự tăng dần là: một kết nối → nhiều kết nối cùng một địa điểm → <strong>nhiều kết nối ở nhiều địa điểm DX khác nhau</strong>. Mức cao nhất phải là <em>khác địa điểm</em>, vì cùng một địa điểm vẫn chung rủi ro vật lý. <span class=\"ref\">Q12</span></li> <li><strong>PrivateLink + Network Load Balancer</strong> là mô hình chuẩn để một VPC gọi dịch vụ nằm ở VPC khác mà không ra internet: bên cung cấp đặt NLB, bên tiêu thụ đặt endpoint. <span class=\"ref\">Q20</span></li> <li>Muốn EC2 gọi S3 hoàn toàn riêng tư <em>và</em> bucket chỉ nhận từ trong VPC thì cần <strong>hai việc</strong>: tạo <strong>VPC endpoint cho S3</strong>, rồi thêm <strong>bucket policy</strong> giới hạn đúng endpoint đó. Thiếu bucket policy thì bucket vẫn mở cho đường khác. <span class=\"ref\">Q24</span></li> <li class=\"key\"><strong>AWS Network Firewall</strong> với <em>domain list rule group</em> là thứ duy nhất cho phép <em>\"chỉ mở đúng vài URL, chặn sạch phần còn lại\"</em>. Security group và NACL làm việc theo IP và cổng, <em>không hiểu tên miền</em>, nên không giải được yêu cầu này. <span class=\"ref\">Q31</span></li> <li>Cấu hình security group cho hai tầng: tầng web mở <strong>443 từ 0.0.0.0/0</strong>; tầng database mở <strong>1433 nhưng nguồn là security group của tầng web</strong>, không phải dải IP. Tham chiếu theo security group là cách làm chuẩn vì IP của instance thay đổi liên tục. <span class=\"ref\">Q7</span></li> <li><strong>Global Accelerator</strong> với ALB làm target khi cần định tuyến tới region gần nhất, tự failover, và đi trên mạng xương sống của AWS. <span class=\"ref\">Q65</span></li> </ul>"
+    },
+    {
+      "title": "Bảo mật, IAM & mã hóa",
+      "html": "<ul> <li class=\"key\"><strong>Permissions boundary</strong> là câu trả lời cho bài toán <em>\"cho lập trình viên tự gắn policy nhưng không được gắn quyền admin\"</em>. Nó đặt <strong>trần quyền</strong> cho một user hoặc role: dù có gắn thêm policy mạnh tới đâu, quyền thực tế cũng không vượt qua trần. Đề hỏi <strong>gần như nguyên văn 2 lần</strong>. <span class=\"ref\">Q8, Q30</span></li> <li class=\"key\">Đề yêu cầu <em>\"mã hóa TRƯỚC KHI upload\"</em> thì bắt buộc là <strong>client-side encryption</strong>. Mọi phương án SSE (SSE-S3, SSE-KMS) đều mã hóa <em>sau khi</em> dữ liệu đã tới S3, nên không thỏa. Đọc kỹ chữ \"before it is uploaded\". <span class=\"ref\">Q14</span></li> <li>Ứng dụng chạy trên ECS cần quyền gọi API: gắn IAM role vào <strong><code>taskRoleArn</code></strong> trong task definition. Phân biệt với <em>executionRoleArn</em> — cái đó dành cho ECS agent kéo image và ghi log, không phải cho code của bạn. <span class=\"ref\">Q15</span></li> <li><strong>Presigned URL</strong> để chia sẻ an toàn một file S3 cho người ngoài: có hạn dùng, cấp đúng một object, không phải mở public hay tạo IAM user cho họ. <span class=\"ref\">Q16</span></li> <li><strong>IAM Identity Center + AD Connector</strong> khi công ty đã có Active Directory on-premises và muốn dùng chính danh tính đó cho nhiều AWS account. AD Connector chỉ làm cầu nối, không nhân bản thư mục, nên nhẹ công nhất. <span class=\"ref\">Q37</span></li> <li><strong>Secrets Manager</strong> khi đề nêu rõ <em>xoay vòng mật khẩu theo chu kỳ</em> (30 ngày). Đây là điểm khác biệt so với Parameter Store — chỉ Secrets Manager có xoay vòng tự động. <span class=\"ref\">Q42</span></li> <li><strong>Amazon Security Lake</strong> gom, chuẩn hóa và lưu dữ liệu bảo mật từ nhiều account và nhiều Region vào S3. Đề nói <em>\"consolidate security data, least development effort\"</em> là nó. <span class=\"ref\">Q59</span></li> <li>Mã hóa at rest cho EBS và RDS đều làm bằng <strong>KMS key</strong>, bật khi tạo. <span class=\"ref\">Q22</span></li> </ul>"
+    },
+    {
+      "title": "Cơ sở dữ liệu",
+      "html": "<ul> <li>Truy vấn <em>chỉ đọc</em> làm database chậm thì thêm <strong>read replica</strong> và trỏ nhóm phân tích sang đó. Với Aurora thì gọi là <strong>Aurora Replica</strong> và dùng <em>reader endpoint</em>. <span class=\"ref\">Q13, Q23</span></li> <li class=\"key\"><strong>Custom endpoint</strong> của Aurora là thứ cần khi đề nói muốn truy vấn báo cáo chỉ chạy trên <em>ba replica mạnh</em> trong số tám replica. Reader endpoint thường chia đều cho <em>tất cả</em> replica nên không đáp ứng được. <span class=\"ref\">Q52</span></li> <li class=\"key\"><strong>RDS Proxy</strong> chữa đúng bệnh <em>hết kết nối / connection timeout</em> khi Lambda bùng số lượng lúc cao điểm. Nó gộp và tái dùng connection pool, và quan trọng là <em>gần như không phải sửa code</em> — đúng yêu cầu \"least amount of code changes\". <span class=\"ref\">Q27</span></li> <li><strong>ElastiCache</strong> khi vấn đề là <em>đọc lặp lại</em> làm chậm trải nghiệm và không muốn đổi kiến trúc. <span class=\"ref\">Q28</span></li> <li><strong>DynamoDB global tables</strong> cho người dùng toàn cầu, tự nhân bản đa Region và chịu được sự cố vùng; ghép <strong>on-demand capacity</strong> khi tải không đoán trước được. <span class=\"ref\">Q38</span></li> <li><strong>Aurora Serverless v2</strong> khi tải <em>biến động</em>, muốn tối ưu chi phí và ít vận hành, mà vẫn cần quan hệ và giao dịch. <span class=\"ref\">Q43, Q49</span></li> <li>Giữ backup 30 ngày: đặt retention 30 ngày cho <em>automated backup</em>, nhưng <strong>manual snapshot không tự hết hạn</strong> nên phải có script tự dọn. Đây là chỗ đề gài. <span class=\"ref\">Q47</span></li> <li class=\"key\">Kế hoạch <strong>disaster recovery với RTO 30 phút</strong> mà <em>hạ tầng dự phòng không cần chạy sẵn</em> chính là mô hình <em>pilot light</em>: dựng sẵn ALB và Auto Scaling group ở Region hai với <strong>desired và maximum bằng 0</strong>, chuyển Aurora thành global database, rồi Route 53 active-passive. <span class=\"ref\">Q60</span></li> </ul>"
+    },
+    {
+      "title": "Điện toán & auto scaling",
+      "html": "<ul> <li>Công thức high availability lại xuất hiện: tám máy trong một AZ không phải HA, phải chia thành <strong>bốn máy trên mỗi AZ, hai AZ</strong>. <span class=\"ref\">Q3</span></li> <li><strong>Target tracking</strong> là chính sách scaling nên chọn mặc định: bạn nêu chỉ số mục tiêu, AWS tự thêm bớt máy. Áp cho ECS <span class=\"ref\">Q9</span> và cho EC2 theo <code>ApproximateNumberOfMessages</code> của SQS <span class=\"ref\">Q35</span>.</li> <li class=\"key\">Tải tăng <em>đúng giờ, đoán trước được</em> — ví dụ chậm vào đầu giờ làm việc — thì dùng <strong>scheduled action</strong> để nâng desired capacity <em>trước</em> giờ cao điểm. Scaling phản ứng theo chỉ số luôn chậm một nhịp vì phải chờ máy khởi động, nên không chữa được cơn chậm đầu ngày. <span class=\"ref\">Q62</span></li> <li>Không muốn quản lý instance hay cluster: <strong>Fargate</strong> cho tầng ứng dụng và <strong>RDS</strong> cho database. <span class=\"ref\">Q25</span></li> <li>Nhiều tác vụ viết bằng <em>ngôn ngữ khác nhau</em>, không có mẫu số chung: đóng gói nguyên máy thành <strong>AMI</strong> rồi cho chạy nhiều bản bằng Auto Scaling group là cách ít công nhất. Viết lại thành Lambda hay container sẽ tốn công hơn hẳn. <span class=\"ref\">Q26</span></li> <li>Câu chọn hai đáp án về hiệu năng: <strong>Compute Optimizer</strong> để mở rộng <em>theo chiều dọc</em> (đổi loại máy cho đúng), cộng <strong>Auto Scaling group + ALB</strong> để mở rộng <em>theo chiều ngang</em>. Hai hướng bổ trợ nhau chứ không thay thế nhau. <span class=\"ref\">Q54</span></li> <li>Ứng dụng <em>stateless</em> gặp lỗi 5xx lúc cao điểm: AMI + Auto Scaling group theo CPU + ALB. <span class=\"ref\">Q40</span></li> </ul>"
+    },
+    {
+      "title": "Serverless & xử lý dữ liệu",
+      "html": "<ul> <li class=\"key\"><strong>DynamoDB Streams</strong> là cách bắt sự kiện <em>\"mỗi khi có bản ghi mới\"</em> mà <em>không đụng gì tới ứng dụng hiện tại</em> — đúng yêu cầu \"không ảnh hưởng hiệu năng app đang chạy\". Ghép với <strong>một SNS topic</strong> để báo cho cả bốn nhóm cùng lúc; đừng tạo bốn topic riêng. <span class=\"ref\">Q33</span></li> <li><strong>SQS</strong> là đáp án khi đề nói <em>mất dữ liệu và không có cách phát lại</em> lúc tải tăng. Hàng đợi giữ message lại cho tới khi xử lý xong, nên không mất. <span class=\"ref\">Q41</span></li> <li>Hai phần xử lý có tốc độ <em>lệch nhau</em> thì tách thành hai ECS task riêng và đặt <strong>SQS</strong> ở giữa. <span class=\"ref\">Q64</span></li> <li>Chuỗi phân tích cảm xúc phản hồi: <strong>API Gateway → Kinesis Data Firehose → S3 → Lambda → Comprehend → DynamoDB</strong>, và dùng <strong>TTL</strong> của DynamoDB để tự xóa sau 12 tháng. <strong>Comprehend</strong> là dịch vụ phân tích ngôn ngữ tự nhiên, dùng ngay không phải huấn luyện gì. <span class=\"ref\">Q39</span></li> <li>Nền tảng phân tích luồng gần thời gian thực dựng thuần AWS: <strong>Kinesis Data Streams → Lambda → OpenSearch → Managed Grafana</strong>. Nhớ vai trò: OpenSearch lo tìm kiếm và phân tích, Grafana lo biểu đồ. <span class=\"ref\">Q50</span></li> <li>Chạy SQL thẳng trên dữ liệu nằm ở S3 mà không dựng server nào: <strong>Athena</strong>. Ghép <strong>SSE-KMS multi-Region key</strong> với <strong>Cross-Region Replication</strong> khi vừa cần mã hóa vừa cần nhân bản sang Region khác — khóa multi-Region tránh việc bản sao không giải mã được. <span class=\"ref\">Q51</span></li> <li>Ứng dụng Python xử lý JSON chạy hàng nghìn lần mỗi ngày: <strong>S3 kích hoạt Lambda</strong>, kết quả ghi vào Aurora. <span class=\"ref\">Q32</span></li> </ul>"
+    },
+    {
+      "title": "S3: vòng đời & chi phí",
+      "html": "<ul> <li>Đọc kỹ <em>mốc thời gian</em> trong đề rồi ánh xạ thẳng thành lifecycle rule. Ba câu mẫu: nóng 30 ngày rồi thỉnh thoảng mới đọc → <strong>Standard-IA sau 30 ngày</strong> <span class=\"ref\">Q21</span>; dùng một năm rồi lưu 7 năm → <strong>Standard-IA rồi Deep Archive sau 1 năm</strong> <span class=\"ref\">Q55</span>; 30 ngày nóng, 90 ngày nguội, sau đó bỏ hẳn → <strong>ONEZONE_IA sau 30 ngày rồi expire sau 90 ngày</strong> <span class=\"ref\">Q63</span>.</li> <li class=\"key\">Cặp <strong>CloudFront cho tải xuống, S3 Transfer Acceleration cho tải lên</strong> là điểm rất hay bị nhầm. CloudFront cache nội dung ở edge nên tăng tốc <em>download</em>; còn <em>upload</em> thì phải là Transfer Acceleration, nó đẩy dữ liệu vào edge rồi chuyển tiếp qua mạng nội bộ AWS. Đề Q36 hỏi cả hai chiều nên phải chọn cả hai. <span class=\"ref\">Q36</span></li> <li><strong>S3 Multi-Region Access Points</strong> cho một <em>endpoint toàn cầu duy nhất</em>, tự định tuyến người dùng tới bucket gần nhất và đi trên mạng AWS. Ghép với Cross-Region Replication để chạy active-active. <span class=\"ref\">Q57</span></li> <li>Chuyển <strong>750 TB</strong> qua đường truyền yếu mà <em>không được làm nghẽn</em> mạng đang dùng: đặt <strong>Snowball</strong> (nhiều thiết bị), đổ vào S3 rồi lifecycle sang Glacier. Mọi phương án truyền qua mạng đều phạm điều kiện \"không ảnh hưởng traffic bình thường\". <span class=\"ref\">Q29</span></li> <li>Web tĩnh chạy trên EC2 sau ALB là lãng phí: chuyển sang <strong>S3 + CloudFront</strong> vừa rẻ hơn nhiều vừa nhanh hơn. <span class=\"ref\">Q58</span></li> <li><strong>CloudFront custom error page</strong> với origin là ALB để hiện trang lỗi tĩnh khi web chết, ít công hơn hẳn so với tự dựng cơ chế failover. <span class=\"ref\">Q61</span></li> <li class=\"key\"><strong>Recycle Bin</strong> cho EBS snapshot là đáp án cho tình huống <em>lỡ tay xóa sạch snapshot</em>: snapshot bị xóa sẽ nằm trong thùng rác một số ngày rồi mới mất hẳn, nên vừa chống xóa nhầm vừa không giữ vô hạn. <span class=\"ref\">Q56</span></li> </ul>"
+    },
+    {
+      "title": "Bảng so sánh dịch vụ dễ nhầm",
+      "html": "<h4>Ba loại placement group</h4><div class=\"table-scroll\"> <table> <thead> <tr><th>Loại</th><th>Cách xếp máy</th><th>Chọn khi</th></tr> </thead> <tbody> <tr><td>Cluster</td><td>Sát nhau, một AZ</td><td>HPC, cần độ trễ thấp nhất giữa node</td></tr> <tr><td>Spread</td><td>Tách ra phần cứng khác nhau</td><td>Vài máy quan trọng, tránh hỏng chung</td></tr> <tr><td>Partition</td><td>Chia nhóm, mỗi nhóm riêng rack</td><td>Hệ phân tán lớn như HDFS, Cassandra</td></tr> </tbody> </table> </div><h4>Chọn kho lưu trữ dùng chung</h4><div class=\"table-scroll\"> <table> <thead> <tr><th>Dịch vụ</th><th>Dấu hiệu trong đề</th></tr> </thead> <tbody> <tr><td>EBS</td><td>Ổ cho <em>một</em> máy — thấy \"nhiều instance cùng dùng\" là loại</td></tr> <tr><td>Instance store</td><td>Nhanh nhất, dữ liệu tạm, hoặc đã nhân bản nơi khác</td></tr> <tr><td>EFS</td><td>Nhiều EC2 Linux dùng chung, NFS</td></tr> <tr><td>FSx for Windows</td><td>Windows, SMB, Active Directory, failover cluster</td></tr> <tr><td>FSx for Lustre</td><td>HPC, Lustre client, tích hợp S3</td></tr> </tbody> </table> </div><h4>Ba chế độ Storage Gateway</h4><div class=\"table-scroll\"> <table> <thead> <tr><th>Kiểu</th><th>Dữ liệu chính nằm ở</th><th>Dấu hiệu</th></tr> </thead> <tbody> <tr><td>File Gateway</td><td>AWS (S3)</td><td>File share NFS/SMB</td></tr> <tr><td>Volume Gateway — cached</td><td>AWS, cache nóng tại chỗ</td><td>iSCSI, hết dung lượng local</td></tr> <tr><td>Volume Gateway — stored</td><td>Tại chỗ, sao lưu lên AWS</td><td>iSCSI, cần toàn bộ dữ liệu ở local</td></tr> <tr><td>Tape Gateway</td><td>AWS</td><td>Thay băng từ vật lý</td></tr> </tbody> </table> </div><h4>Nối nhiều mạng lại với nhau</h4><div class=\"table-scroll\"> <table> <thead> <tr><th>Cách</th><th>Chọn khi</th></tr> </thead> <tbody> <tr><td>VPC peering</td><td>Chỉ 2 VPC, không bắc cầu</td></tr> <tr><td>Transit Gateway</td><td>Nhiều VPC / nhiều account + on-premises, ít vận hành</td></tr> <tr><td>PrivateLink + NLB</td><td>Chỉ mở đúng một dịch vụ sang VPC khác</td></tr> <tr><td>VPC endpoint (gateway)</td><td>Riêng S3 và DynamoDB, nhớ thêm route</td></tr> <tr><td>Network Firewall</td><td>Lọc theo <em>tên miền</em>, thứ SG và NACL không làm được</td></tr> </tbody> </table> </div><h4>Tăng tốc S3: lên hay xuống?</h4><div class=\"table-scroll\"> <table> <thead> <tr><th>Nhu cầu</th><th>Dịch vụ</th></tr> </thead> <tbody> <tr><td>Tải xuống nhanh hơn</td><td>CloudFront</td></tr> <tr><td>Tải lên nhanh hơn</td><td>S3 Transfer Acceleration</td></tr> <tr><td>Một endpoint toàn cầu, tự chọn bucket gần nhất</td><td>S3 Multi-Region Access Points</td></tr> </tbody> </table> </div><h4>Ba kiểu scaling policy</h4><div class=\"table-scroll\"> <table> <thead> <tr><th>Kiểu</th><th>Chọn khi</th></tr> </thead> <tbody> <tr><td>Target tracking</td><td>Mặc định nên chọn — giữ một chỉ số ở mức mục tiêu</td></tr> <tr><td>Scheduled action</td><td>Biết trước giờ cao điểm, ví dụ đầu giờ làm việc</td></tr> <tr><td>Step scaling</td><td>Cần phản ứng theo nhiều nấc khác nhau</td></tr> </tbody> </table> </div>"
+    },
+    {
+      "title": "Con số cần thuộc",
+      "html": "<div class=\"table-scroll\"> <table> <thead> <tr><th>Con số</th><th>Ý nghĩa</th></tr> </thead> <tbody> <tr><td>443</td><td>Cổng HTTPS cho tầng web <span class=\"ref\">Q7</span></td></tr> <tr><td>1433</td><td>Cổng Microsoft SQL Server <span class=\"ref\">Q7</span></td></tr> <tr><td>3306 / 5432</td><td>Cổng MySQL và PostgreSQL</td></tr> <tr><td>35 ngày</td><td>Trần automated backup của RDS <span class=\"ref\">Q47</span></td></tr> <tr><td>30 ngày</td><td>Thời gian lưu tối thiểu của S3 Standard-IA và One Zone-IA</td></tr> <tr><td>90 ngày</td><td>Thời gian lưu tối thiểu của Glacier Flexible</td></tr> <tr><td>180 ngày</td><td>Thời gian lưu tối thiểu của Glacier Deep Archive</td></tr> <tr><td>1 AZ</td><td>Phạm vi của cluster placement group <span class=\"ref\">Q1</span></td></tr> <tr><td>2 AZ</td><td>Tối thiểu để gọi là high availability <span class=\"ref\">Q3</span></td></tr> <tr><td>24 giờ</td><td>Thời gian DynamoDB Streams giữ lại log thay đổi <span class=\"ref\">Q33</span></td></tr> <tr><td>RTO / RPO</td><td>RTO là bao lâu thì khôi phục xong, RPO là chấp nhận mất bao nhiêu dữ liệu <span class=\"ref\">Q60</span></td></tr> </tbody> </table> </div>"
+    },
+    {
+      "title": "Từ khóa nhận diện nhanh",
+      "html": "<div class=\"table-scroll\"> <table> <thead> <tr><th>Từ khóa trong đề</th><th>Hướng đáp án</th></tr> </thead> <tbody> <tr><td>HPC, inter-node latency, single AZ</td><td>Cluster placement group</td></tr> <tr><td>Lustre client, parallel storage</td><td>FSx for Lustre (+ S3 cho dữ liệu nguội)</td></tr> <tr><td>Windows, SMB, Active Directory</td><td>FSx for Windows File Server</td></tr> <tr><td>nhiều instance cùng đọc ghi một chỗ</td><td>EFS — loại EBS ngay</td></tr> <tr><td>mã hóa <em>trước khi</em> upload</td><td>Client-side encryption</td></tr> <tr><td>không được gắn quyền admin</td><td>Permissions boundary</td></tr> <tr><td>chia sẻ file S3 cho người ngoài</td><td>Presigned URL</td></tr> <tr><td>thêm nhiều account cùng nối on-premises</td><td>Transit Gateway + Direct Connect gateway</td></tr> <tr><td>chỉ cho phép vài tên miền, chặn hết còn lại</td><td>AWS Network Firewall + domain list</td></tr> <tr><td>connection timeout khi Lambda bùng nổ</td><td>RDS Proxy</td></tr> <tr><td>báo cáo chỉ chạy trên vài replica cụ thể</td><td>Aurora custom endpoint</td></tr> <tr><td>tải chậm đúng đầu giờ làm việc</td><td>Scheduled scaling action</td></tr> <tr><td>mỗi khi có bản ghi mới, không đụng app cũ</td><td>DynamoDB Streams</td></tr> <tr><td>tăng tốc <em>upload</em> lên S3</td><td>S3 Transfer Acceleration</td></tr> <tr><td>lỡ tay xóa snapshot</td><td>Recycle Bin retention rule</td></tr> <tr><td>DR nhưng hạ tầng dự phòng không cần chạy</td><td>Pilot light — ASG để capacity 0</td></tr> <tr><td>SQL thẳng trên dữ liệu ở S3</td><td>Athena</td></tr> <tr><td>phân tích cảm xúc văn bản</td><td>Amazon Comprehend</td></tr> <tr><td>gom dữ liệu bảo mật nhiều account</td><td>Security Lake</td></tr> <tr><td>dữ liệu quá lớn, mạng yếu, không được nghẽn</td><td>Snowball</td></tr> </tbody> </table> </div>"
+    },
+    {
+      "title": "Mẹo làm bài thi",
+      "html": "<ul> <li><strong>Đọc câu hỏi cuối trước, rồi mới đọc tình huống.</strong> Biết trước đề hỏi <em>chi phí</em>, <em>hiệu năng</em> hay <em>công vận hành</em> sẽ đọc đoạn mô tả nhanh hơn nhiều.</li> <li class=\"key\"><strong>Tìm câu chữ tháo gỡ ràng buộc.</strong> Đây là kỹ năng Quiz 2 dạy rõ nhất. Ví dụ Q2 nói <em>\"dữ liệu đã nhân bản sang instance khác\"</em> — chính câu đó cho phép chọn instance store vốn dễ mất dữ liệu. Q60 nói <em>\"hạ tầng DR không cần hoạt động\"</em> — chính câu đó dẫn tới đặt capacity bằng 0. Câu tưởng như thừa thường là chìa khóa.</li> <li><strong>Chú ý giới từ chỉ thời điểm.</strong> \"Mã hóa <em>before</em> upload\" khác hẳn \"mã hóa at rest\". Một chữ đổi cả đáp án.</li> <li><strong>Phân biệt \"tăng tốc\" theo chiều nào.</strong> Lên hay xuống, đọc hay ghi — mỗi chiều một dịch vụ khác nhau.</li> <li><strong>Câu \"Select TWO\" thường là hai bước bổ trợ.</strong> Endpoint đi với bucket policy <span class=\"ref\">Q24</span>, chiều dọc đi với chiều ngang <span class=\"ref\">Q54</span>, storage nóng đi với storage nguội <span class=\"ref\">Q5</span>. Nếu hai đáp án bạn chọn làm cùng một việc thì gần như chắc chắn sai một cái.</li> <li><strong>\"Least operational overhead\" luôn đẩy về managed.</strong> Thấy đáp án nào bắt tự dựng, tự vá, tự trông thì loại trước.</li> <li><strong>\"Minimal changes to the application\" thì đừng chọn viết lại.</strong> Ưu tiên thứ cắm thêm được như read replica, ElastiCache, RDS Proxy.</li> <li><strong>Nhìn nguồn dữ liệu để chọn Storage Gateway.</strong> File share thì File Gateway, iSCSI thì Volume Gateway, băng từ thì Tape Gateway. Nhận diện qua giao thức, không qua ngành nghề của công ty trong đề.</li> <li><strong>Đừng chọn thứ nghe hoành tráng hơn.</strong> Nhiều câu đáp án đúng lại là cái đơn giản nhất — AMI cộng Auto Scaling group thắng cả việc viết lại thành container.</li> </ul>"
+    },
+    {
+      "title": "Bẫy thường gặp",
+      "html": "<ul> <li class=\"key\"><strong>EBS không dùng chung được cho nhiều instance.</strong> Đây là bẫy số một của Quiz 2: đưa app lên Auto Scaling group là mỗi máy một ổ riêng, người dùng chỉ thấy một phần dữ liệu. <span class=\"ref\">Q6, Q46</span></li> <li class=\"key\"><strong>SSE mã hóa sau khi upload, không phải trước.</strong> Đề đòi mã hóa trước thì chỉ client-side mới đúng. <span class=\"ref\">Q14</span></li> <li class=\"key\"><strong>Manual snapshot không tự hết hạn.</strong> Đặt retention chỉ tác động lên automated backup. <span class=\"ref\">Q47</span></li> <li class=\"key\"><strong>Reader endpoint chia đều cho mọi replica.</strong> Muốn nhắm đúng vài replica thì phải là custom endpoint. <span class=\"ref\">Q52</span></li> <li class=\"key\"><strong>Security group và NACL không hiểu tên miền.</strong> Lọc theo URL phải dùng Network Firewall. <span class=\"ref\">Q31</span></li> <li><strong>Nhiều kết nối Direct Connect cùng một địa điểm chưa phải bền nhất.</strong> Phải khác địa điểm. <span class=\"ref\">Q12</span></li> <li><strong><code>taskRoleArn</code> khác <code>executionRoleArn</code>.</strong> Quyền cho code là cái đầu tiên. <span class=\"ref\">Q15</span></li> <li><strong>Scaling theo chỉ số không cứu được cơn chậm đầu ngày</strong>, vì nó chỉ phản ứng sau khi đã chậm. <span class=\"ref\">Q62</span></li> <li><strong>Tám máy trong một AZ vẫn không phải HA.</strong> <span class=\"ref\">Q3</span></li> <li><strong>Truyền 750 TB qua mạng sẽ làm nghẽn đường truyền</strong> dù dùng dịch vụ gì, nên đề cấm ảnh hưởng traffic là phải chuyển bằng thiết bị vật lý. <span class=\"ref\">Q29</span></li> </ul>"
+    },
+    {
+      "title": "Hỏi lặp lại & dịch vụ mới so với Quiz 1",
+      "html": "<p>Chủ đề được hỏi từ hai lần trở lên trong Quiz 2:</p><ul> <li><strong>Permissions boundary</strong> — hỏi 2 lần, gần như nguyên văn <span class=\"ref\">Q8, Q30</span></li> <li><strong>Transit Gateway nối nhiều account về on-premises</strong> — hỏi 2 lần <span class=\"ref\">Q11, Q45</span></li> <li><strong>FSx for Lustre cho HPC</strong> — hỏi 3 lần <span class=\"ref\">Q5, Q10, Q34</span></li> <li><strong>FSx for Windows File Server</strong> — hỏi 3 lần <span class=\"ref\">Q4, Q18, Q48</span></li> <li><strong>EFS thay EBS khi cần dùng chung</strong> — hỏi 2 lần <span class=\"ref\">Q6, Q46</span></li> <li><strong>Aurora Serverless v2</strong> — hỏi 2 lần <span class=\"ref\">Q43, Q49</span></li> </ul><p>Những dịch vụ lần đầu xuất hiện, chưa hề có trong Quiz 1 — đáng ưu tiên ôn: </p><div class=\"table-scroll\"> <table> <thead> <tr><th>Dịch vụ mới</th><th>Việc nó giải quyết</th></tr> </thead> <tbody> <tr><td>Cluster placement group</td><td>Độ trễ thấp nhất giữa các node HPC</td></tr> <tr><td>FSx for Lustre</td><td>File song song hiệu năng cao, tích hợp S3</td></tr> <tr><td>Permissions boundary</td><td>Đặt trần quyền cho user hoặc role</td></tr> <tr><td>Transit Gateway</td><td>Gom nhiều VPC và account về một trung tâm</td></tr> <tr><td>AWS Network Firewall</td><td>Lọc traffic theo tên miền</td></tr> <tr><td>RDS Proxy</td><td>Gộp connection pool, chống timeout</td></tr> <tr><td>Aurora custom endpoint</td><td>Nhắm truy vấn vào nhóm replica cụ thể</td></tr> <tr><td>Aurora Serverless v2</td><td>Tự co giãn theo tải thật</td></tr> <tr><td>DynamoDB global tables / Streams</td><td>Đa Region, và bắt sự kiện thay đổi</td></tr> <tr><td>S3 Transfer Acceleration</td><td>Tăng tốc <em>upload</em></td></tr> <tr><td>S3 Multi-Region Access Points</td><td>Một endpoint toàn cầu, tự chọn bucket gần</td></tr> <tr><td>Recycle Bin</td><td>Chống xóa nhầm EBS snapshot</td></tr> <tr><td>Security Lake</td><td>Gom dữ liệu bảo mật nhiều account</td></tr> <tr><td>Athena</td><td>SQL thẳng trên S3, không cần server</td></tr> <tr><td>Comprehend</td><td>Phân tích cảm xúc và ngôn ngữ tự nhiên</td></tr> <tr><td>OpenSearch + Managed Grafana</td><td>Tìm kiếm, phân tích và vẽ dashboard</td></tr> <tr><td>IAM Identity Center + AD Connector</td><td>Dùng Active Directory sẵn có cho nhiều account</td></tr> <tr><td>Scheduled scaling action</td><td>Nâng công suất trước giờ cao điểm đã biết</td></tr> </tbody> </table> </div>"
+    },
+    {
+      "title": "Danh sách viết tắt & giải thích thuật ngữ",
+      "html": "<p> Tổng hợp các chữ viết tắt và thuật ngữ thường gặp trong câu hỏi, đáp án và phần giải thích của cả Quiz 1 lẫn Quiz 2, gom theo nhóm để tra nhanh khi gặp trong đề. </p><h4>Điện toán &amp; container</h4><div class=\"table-scroll\"> <table> <thead><tr><th>Viết tắt</th><th>Tên đầy đủ</th><th>Giải thích</th></tr></thead> <tbody> <tr><td>EC2</td><td>Elastic Compute Cloud</td><td>Máy chủ ảo, đơn vị điện toán cơ bản nhất của AWS</td></tr> <tr><td>AMI</td><td>Amazon Machine Image</td><td>\"Bản chụp\" một máy EC2 để tạo lại nhiều bản giống hệt</td></tr> <tr><td>ASG</td><td>Auto Scaling Group</td><td>Nhóm EC2 tự thêm/bớt máy theo tải</td></tr> <tr><td>ECS</td><td>Elastic Container Service</td><td>Dịch vụ chạy container riêng của AWS</td></tr> <tr><td>EKS</td><td>Elastic Kubernetes Service</td><td>Kubernetes được AWS quản lý</td></tr> <tr><td>CNI</td><td>Container Network Interface</td><td>Plugin mạng cho Kubernetes, cho Pod dùng IP thật của VPC</td></tr> <tr><td>IRSA</td><td>IAM Roles for Service Accounts</td><td>Gắn IAM role riêng cho từng service account trong EKS</td></tr> <tr><td>HPC</td><td>High Performance Computing</td><td>Tính toán hiệu năng cao, cần độ trễ thấp giữa các node</td></tr> <tr><td>EFA</td><td>Elastic Fabric Adapter</td><td>Card mạng ảo tốc độ cực cao cho HPC/machine learning</td></tr> <tr><td>VM</td><td>Virtual Machine</td><td>Máy ảo</td></tr> <tr><td>SaaS</td><td>Software as a Service</td><td>Phần mềm dùng ngay dưới dạng dịch vụ, không phải tự cài đặt hay vận hành</td></tr> <tr><td>MGN</td><td>—</td><td>Mã dịch vụ của AWS Application Migration Service, di trú máy chủ lên AWS theo kiểu lift-and-shift</td></tr> </tbody> </table> </div><h4>Lưu trữ</h4><div class=\"table-scroll\"> <table> <thead><tr><th>Viết tắt</th><th>Tên đầy đủ</th><th>Giải thích</th></tr></thead> <tbody> <tr><td>S3</td><td>Simple Storage Service</td><td>Kho lưu trữ object, nền tảng của rất nhiều dịch vụ khác</td></tr> <tr><td>EBS</td><td>Elastic Block Store</td><td>Ổ đĩa ảo gắn vào một EC2</td></tr> <tr><td>EFS</td><td>Elastic File System</td><td>Hệ thống file dùng chung, nhiều EC2 mount cùng lúc</td></tr> <tr><td>FSx</td><td>(tên thương hiệu, không tách chữ)</td><td>Họ dịch vụ hệ thống file quản lý: FSx for Windows File Server (SMB) và FSx for Lustre (HPC)</td></tr> <tr><td>NFS</td><td>Network File System</td><td>Giao thức chia sẻ file qua mạng, chuẩn Linux/Unix</td></tr> <tr><td>SMB</td><td>Server Message Block</td><td>Giao thức chia sẻ file của Windows; FSx for Windows dùng cái này</td></tr> <tr><td>CIFS</td><td>Common Internet File System</td><td>Phiên bản cũ/mở rộng của SMB</td></tr> <tr><td>DFS / DFSR</td><td>Distributed File System (Replication)</td><td>Cơ chế nhân bản file share của Windows Server</td></tr> <tr><td>NAS</td><td>Network Attached Storage</td><td>Thiết bị lưu trữ file chia sẻ qua mạng, thường on-premises</td></tr> <tr><td>HDD / SSD</td><td>Hard Disk Drive / Solid State Drive</td><td>Ổ cứng cơ và ổ cứng thể rắn — quyết định loại EBS</td></tr> <tr><td>IOPS</td><td>Input/Output Operations Per Second</td><td>Số thao tác đọc/ghi mỗi giây, thước đo hiệu năng ổ đĩa</td></tr> <tr><td>VTL</td><td>Virtual Tape Library</td><td>Thư viện băng từ ảo; Storage Gateway giả lập băng từ vật lý</td></tr> <tr><td>POSIX</td><td>Portable Operating System Interface</td><td>Chuẩn giao diện hệ điều hành Unix mà EFS tuân theo</td></tr> <tr><td>HDFS</td><td>Hadoop Distributed File System</td><td>Hệ thống file phân tán của Hadoop</td></tr> <tr><td>DLM</td><td>Data Lifecycle Manager</td><td>Tự động tạo/xóa EBS snapshot theo lịch</td></tr> <tr><td>BLOB</td><td>Binary Large Object</td><td>Dữ liệu nhị phân lớn lưu trong một cột database</td></tr> <tr><td>WORM</td><td>Write Once, Read Many</td><td>Ghi một lần, đọc nhiều lần — đặc tính S3 Object Lock</td></tr> <tr><td>SATA</td><td>Serial ATA</td><td>Chuẩn kết nối ổ đĩa vật lý</td></tr> </tbody> </table> </div><h4>Mạng</h4><div class=\"table-scroll\"> <table> <thead><tr><th>Viết tắt</th><th>Tên đầy đủ</th><th>Giải thích</th></tr></thead> <tbody> <tr><td>VPC</td><td>Virtual Private Cloud</td><td>Mạng riêng ảo, nơi dựng hạ tầng AWS</td></tr> <tr><td>AZ</td><td>Availability Zone</td><td>Một trung tâm dữ liệu vật lý riêng biệt trong một Region</td></tr> <tr><td>IP</td><td>Internet Protocol</td><td>Địa chỉ định danh thiết bị trên mạng</td></tr> <tr><td>NAT</td><td>Network Address Translation</td><td>Cho subnet riêng tư ra internet mà không lộ IP thật</td></tr> <tr><td>DNS</td><td>Domain Name System</td><td>Hệ thống phân giải tên miền thành IP</td></tr> <tr><td>CIDR</td><td>Classless Inter-Domain Routing</td><td>Cách viết dải IP, ví dụ 10.0.0.0/16</td></tr> <tr><td>ENI</td><td>Elastic Network Interface</td><td>Card mạng ảo gắn vào EC2</td></tr> <tr><td>NACL</td><td>Network Access Control List</td><td>Tường lửa cấp subnet, stateless</td></tr> <tr><td>ACL</td><td>Access Control List</td><td>Danh sách kiểm soát quyền truy cập</td></tr> <tr><td>SG</td><td>Security Group</td><td>Tường lửa cấp instance, stateful</td></tr> <tr><td>ALB</td><td>Application Load Balancer</td><td>Cân bằng tải tầng 7 (HTTP/HTTPS)</td></tr> <tr><td>NLB</td><td>Network Load Balancer</td><td>Cân bằng tải tầng 4, IP tĩnh, độ trễ cực thấp</td></tr> <tr><td>GWLB</td><td>Gateway Load Balancer</td><td>Cân bằng tải tầng 3, chèn thiết bị bảo mật vào luồng traffic</td></tr> <tr><td>ELB</td><td>Elastic Load Balancing</td><td>Tên chung của cả họ load balancer</td></tr> <tr><td>VPN</td><td>Virtual Private Network</td><td>Đường hầm mã hóa nối hai mạng qua internet công cộng</td></tr> <tr><td>DX</td><td>Direct Connect</td><td>Đường truyền vật lý riêng nối on-premises với AWS</td></tr> <tr><td>VIF</td><td>Virtual Interface</td><td>Giao diện ảo trên một kết nối Direct Connect</td></tr> <tr><td>BGP</td><td>Border Gateway Protocol</td><td>Giao thức định tuyến dùng với Direct Connect/VPN</td></tr> <tr><td>CDN</td><td>Content Delivery Network</td><td>Mạng phân phối nội dung ở nhiều điểm gần người dùng</td></tr> <tr><td>TCP / UDP</td><td>Transmission Control / User Datagram Protocol</td><td>Hai giao thức truyền dữ liệu tầng vận chuyển</td></tr> <tr><td>HTTP / HTTPS</td><td>HyperText Transfer Protocol (Secure)</td><td>Giao thức web; bản có \"S\" được mã hóa TLS</td></tr> <tr><td>SSL / TLS</td><td>Secure Sockets Layer / Transport Layer Security</td><td>Giao thức mã hóa đường truyền, TLS kế thừa SSL</td></tr> <tr><td>URL</td><td>Uniform Resource Locator</td><td>Địa chỉ web</td></tr> <tr><td>WAF</td><td>Web Application Firewall</td><td>Tường lửa lọc traffic web theo luật</td></tr> </tbody> </table> </div><h4>Bảo mật &amp; danh tính</h4><div class=\"table-scroll\"> <table> <thead><tr><th>Viết tắt</th><th>Tên đầy đủ</th><th>Giải thích</th></tr></thead> <tbody> <tr><td>IAM</td><td>Identity and Access Management</td><td>Hệ thống quản lý user, role, quyền hạn của AWS</td></tr> <tr><td>KMS</td><td>Key Management Service</td><td>Dịch vụ quản lý khóa mã hóa</td></tr> <tr><td>CMK</td><td>Customer Master Key</td><td>Tên cũ của khóa chính trong KMS, nay gọi là KMS key</td></tr> <tr><td>SSE</td><td>Server-Side Encryption</td><td>Mã hóa phía server, tự động khi ghi vào S3</td></tr> <tr><td>SSE-S3 / SSE-KMS / SSE-C</td><td>—</td><td>Ba biến thể SSE: khóa do S3 quản lý / do KMS quản lý / do khách tự cấp</td></tr> <tr><td>CSE</td><td>Client-Side Encryption</td><td>Mã hóa ngay tại máy khách trước khi gửi đi — khác SSE vốn mã hóa ở phía server</td></tr> <tr><td>AD</td><td>Active Directory</td><td>Dịch vụ thư mục xác thực của Microsoft</td></tr> <tr><td>RBAC</td><td>Role-Based Access Control</td><td>Phân quyền theo vai trò, dùng nhiều trong Kubernetes</td></tr> <tr><td>STS</td><td>Security Token Service</td><td>Dịch vụ cấp credential AWS tạm thời</td></tr> <tr><td>OIDC</td><td>OpenID Connect</td><td>Giao thức xác thực dựa trên OAuth 2.0</td></tr> <tr><td>SCP</td><td>Service Control Policy</td><td>Chính sách giới hạn quyền tối đa, áp cho cả AWS Organization</td></tr> <tr><td>OU</td><td>Organizational Unit</td><td>Đơn vị tổ chức trong AWS Organizations, gom nhiều account</td></tr> <tr><td>CN</td><td>Common Name</td><td>Trường tên miền trong chứng chỉ SSL, chống giả mạo</td></tr> <tr><td>OCSF</td><td>Open Cybersecurity Schema Framework</td><td>Chuẩn định dạng dữ liệu bảo mật mà Security Lake dùng</td></tr> <tr><td>OCSP</td><td>Online Certificate Status Protocol</td><td>Giao thức kiểm tra chứng chỉ SSL còn hiệu lực</td></tr> </tbody> </table> </div><h4>Cơ sở dữ liệu</h4><div class=\"table-scroll\"> <table> <thead><tr><th>Viết tắt</th><th>Tên đầy đủ</th><th>Giải thích</th></tr></thead> <tbody> <tr><td>RDS</td><td>Relational Database Service</td><td>Database quan hệ được quản lý (MySQL, PostgreSQL, SQL Server…)</td></tr> <tr><td>SQL</td><td>Structured Query Language</td><td>Ngôn ngữ truy vấn database quan hệ</td></tr> <tr><td>DB</td><td>Database</td><td>Viết tắt chung của \"cơ sở dữ liệu\"</td></tr> <tr><td>DMS</td><td>Database Migration Service</td><td>Dịch vụ di trú database, downtime tối thiểu</td></tr> <tr><td>SCT</td><td>Schema Conversion Tool</td><td>Công cụ đi kèm DMS, đổi schema khi chuyển engine</td></tr> <tr><td>DAX</td><td>DynamoDB Accelerator</td><td>Cache trong bộ nhớ đặt trước DynamoDB</td></tr> <tr><td>PITR</td><td>Point-In-Time Recovery</td><td>Khôi phục database về một thời điểm bất kỳ trong quá khứ</td></tr> <tr><td>RAID</td><td>Redundant Array of Independent Disks</td><td>Kỹ thuật ghép nhiều ổ đĩa để tăng tốc độ hoặc độ bền</td></tr> </tbody> </table> </div><h4>Serverless, nhắn tin &amp; xử lý dữ liệu</h4><div class=\"table-scroll\"> <table> <thead><tr><th>Viết tắt</th><th>Tên đầy đủ</th><th>Giải thích</th></tr></thead> <tbody> <tr><td>SQS</td><td>Simple Queue Service</td><td>Hàng đợi message, tách rời các thành phần hệ thống</td></tr> <tr><td>SNS</td><td>Simple Notification Service</td><td>Dịch vụ pub/sub, gửi thông báo tới nhiều nơi cùng lúc</td></tr> <tr><td>FIFO</td><td>First In, First Out</td><td>Loại hàng đợi giữ đúng thứ tự message</td></tr> <tr><td>DLQ</td><td>Dead-Letter Queue</td><td>Hàng đợi hứng message xử lý lỗi nhiều lần</td></tr> <tr><td>MQ</td><td>Message Queue</td><td>Message broker được quản lý (Amazon MQ), hỗ trợ các giao thức chuẩn như JMS, AMQP</td></tr> <tr><td>MSK</td><td>Managed Streaming for Kafka</td><td>Apache Kafka được AWS quản lý</td></tr> <tr><td>KCL</td><td>Kinesis Client Library</td><td>Thư viện giúp ứng dụng đọc dữ liệu từ Kinesis Data Streams</td></tr> <tr><td>ETL</td><td>Extract, Transform, Load</td><td>Quy trình trích xuất, biến đổi, nạp dữ liệu; AWS Glue làm việc này</td></tr> <tr><td>EDA</td><td>Electronic Design Automation</td><td>Thiết kế mạch điện tử tự động, một dạng workload HPC</td></tr> <tr><td>ML</td><td>Machine Learning</td><td>Học máy</td></tr> <tr><td>JSON</td><td>JavaScript Object Notation</td><td>Định dạng dữ liệu dạng văn bản, phổ biến cho API</td></tr> <tr><td>API</td><td>Application Programming Interface</td><td>Giao diện lập trình ứng dụng, cách các chương trình gọi nhau</td></tr> <tr><td>EMR</td><td>Elastic MapReduce</td><td>Dịch vụ Hadoop/Spark được quản lý, xử lý dữ liệu lớn theo cluster</td></tr> <tr><td>REST</td><td>Representational State Transfer</td><td>Kiểu kiến trúc API phổ biến nhất hiện nay</td></tr> <tr><td>JMS</td><td>Java Message Service</td><td>Chuẩn API nhắn tin của Java</td></tr> <tr><td>AMQP</td><td>Advanced Message Queuing Protocol</td><td>Giao thức nhắn tin chuẩn mở mà Amazon MQ hỗ trợ</td></tr> <tr><td>CRON</td><td>từ gốc \"chronos\"</td><td>Định dạng lịch chạy theo thời gian, dùng trong EventBridge Scheduler</td></tr> </tbody> </table> </div><h4>Vận hành, chi phí &amp; khác</h4><div class=\"table-scroll\"> <table> <thead><tr><th>Viết tắt</th><th>Tên đầy đủ</th><th>Giải thích</th></tr></thead> <tbody> <tr><td>CPU</td><td>Central Processing Unit</td><td>Bộ xử lý trung tâm</td></tr> <tr><td>RAM (phần cứng)</td><td>Random Access Memory</td><td>Bộ nhớ tạm của máy tính</td></tr> <tr><td>RAM (AWS)</td><td>Resource Access Manager</td><td>Chia sẻ subnet, Transit Gateway... giữa các account trong Organizations — xuất hiện trong đề với nghĩa này, không phải bộ nhớ</td></tr> <tr><td>OS</td><td>Operating System</td><td>Hệ điều hành</td></tr> <tr><td>IT</td><td>Information Technology</td><td>Công nghệ thông tin</td></tr> <tr><td>GPS</td><td>Global Positioning System</td><td>Hệ thống định vị toàn cầu — bối cảnh câu hỏi về xe tải</td></tr> <tr><td>SMS</td><td>Short Message Service</td><td>Tin nhắn văn bản, một kênh gửi của SNS</td></tr> <tr><td>KB / MB / GB / TB</td><td>Kilobyte / Megabyte / Gigabyte / Terabyte</td><td>Đơn vị dung lượng dữ liệu, thập phân (10⁹, 10¹²…)</td></tr> <tr><td>GiB / TiB</td><td>Gibibyte / Tebibyte</td><td>Đơn vị dung lượng nhị phân (2³⁰, 2⁴⁰…) — AWS hay dùng cho kích thước ổ đĩa, khác GB/TB thập phân</td></tr> <tr><td>TTL</td><td>Time To Live</td><td>Thời gian một bản ghi còn hiệu lực — cache DNS ở Route 53, hoặc tự xóa item ở DynamoDB</td></tr> <tr><td>IA</td><td>Infrequent Access</td><td>Tầng lưu trữ S3 cho dữ liệu ít truy cập</td></tr> <tr><td>CRR</td><td>Cross-Region Replication</td><td>Nhân bản dữ liệu S3 sang Region khác</td></tr> <tr><td>DR</td><td>Disaster Recovery</td><td>Khôi phục sau thảm họa</td></tr> <tr><td>RTO</td><td>Recovery Time Objective</td><td>Thời gian tối đa chấp nhận để khôi phục hệ thống</td></tr> <tr><td>RPO</td><td>Recovery Point Objective</td><td>Lượng dữ liệu tối đa chấp nhận mất khi khôi phục</td></tr> <tr><td>HA</td><td>High Availability</td><td>Tính sẵn sàng cao</td></tr> <tr><td>IMDS</td><td>Instance Metadata Service</td><td>Dịch vụ nội bộ cho EC2 tự truy vấn thông tin về chính nó</td></tr> <tr><td>SAA</td><td>Solutions Architect Associate</td><td>Tên chứng chỉ AWS mà bộ quiz này ôn luyện</td></tr> </tbody> </table> </div>"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "question": 1,
+      "items": [
+        "<strong>Partition placement group:</strong> dùng để chia thành các phân đoạn logic, không tối ưu hiệu năng",
+        "<strong>Spread placement group:</strong> dùng để trải instance ra phần cứng khác nhau, không tối ưu hiệu năng",
+        "<strong>Sau một Network Load Balancer:</strong> NLB dùng để phân phối kết nối, không giúp gì cho hiệu năng giữa các node"
+      ]
+    },
+    {
+      "question": 2,
+      "items": [
+        "<strong>Amazon EBS:</strong> dữ liệu đã phân tán và chịu lỗi sẵn, instance store cho hiệu năng tốt hơn trong trường hợp này",
+        "<strong>Amazon EFS:</strong> không phải thiết bị khối, là hệ thống file dùng giao thức NFS",
+        "<strong>Amazon S3:</strong> là lưu trữ object, không phải lưu trữ khối"
+      ]
+    },
+    {
+      "question": 3,
+      "items": [
+        "<strong>ASG 4 instance x 2 Region:</strong> EC2 Auto Scaling không hỗ trợ chạy đa Region",
+        "<strong>Launch template để dựng nhanh ở Region khác:</strong> cùng lý do — ASG không hỗ trợ đa Region",
+        "<strong>ASG 4 instance x 2 subnet:</strong> hai subnet đó vẫn có thể nằm chung một AZ, chưa chắc đã đạt HA"
+      ]
+    },
+    {
+      "question": 4,
+      "items": [
+        "<strong>Chuyển sang Amazon EFS:</strong> không dùng được EFS với Windows instance",
+        "<strong>Chuyển sang Amazon EBS:</strong> không phải giải pháp lưu trữ dùng chung cho triển khai đa AZ",
+        "<strong>Chuyển sang AWS Storage Gateway:</strong> dữ liệu qua Storage Gateway cuối cùng nằm trên S3 — trong khi cần thay thế bằng một file share thật, không phải lưu trữ dạng object"
+      ]
+    },
+    {
+      "question": 5,
+      "items": [
+        "<strong>EFS cho lưu trữ nguội:</strong> FSx tích hợp sẵn với S3 vốn kinh tế hơn cho việc này",
+        "<strong>S3 cho lưu trữ hiệu năng cao:</strong> S3 không phù hợp chạy khối lượng HPC",
+        "<strong>FSx for Windows cho lưu trữ hiệu năng cao:</strong> phải dùng FSx for Lustre cho HPC và các use case cần lưu trên S3"
+      ]
+    },
+    {
+      "question": 6,
+      "items": [
+        "<strong>Viết script tự đồng bộ dữ liệu giữa các volume EBS:</strong> cách làm phức tạp và lộn xộn; nên dùng một tầng lưu trữ dùng chung",
+        "<strong>Sticky Session ở ALB:</strong> chỉ giữ user dính vào đúng 1 instance, họ vẫn không thấy tài liệu ở các instance khác",
+        "<strong>ALB gửi request tới tất cả server rồi trả đúng tài liệu:</strong> không có cơ chế nào để chọn đúng tài liệu cần trả về"
+      ]
+    },
+    {
+      "question": 7,
+      "items": [
+        "<strong>SG web tier: outbound 443 từ 0.0.0.0/0:</strong> cấu hình ngược — phải là inbound, không phải outbound",
+        "<strong>SG DB tier: outbound 443 và 1433 tới SG web tier:</strong> database không cần gửi outbound trên hai cổng này",
+        "<strong>SG DB tier: inbound 443 và 1433 từ SG web tier:</strong> tầng database không cần mở inbound cổng 443"
+      ]
+    },
+    {
+      "question": 8,
+      "items": [
+        "<strong>SNS báo mỗi khi dev tạo policy mới:</strong> vẫn phải tự điều tra từng cảnh báo, không hiệu quả",
+        "<strong>SCP tắt hết hoạt động IAM toàn OU:</strong> chặn luôn cả việc dev làm việc với IAM, quá tay",
+        "<strong>Cấm dev gắn mọi policy, giao hết cho security team:</strong> không cần thiết — yêu cầu là vẫn cho dev làm việc với policy, chỉ cần an toàn hơn"
+      ]
+    },
+    {
+      "question": 9,
+      "items": [
+        "<strong>EC2 Auto Scaling với simple scaling policy:</strong> không tối ưu bằng target tracking cho bài toán scale theo tải thực tế",
+        "<strong>EC2 Auto Scaling scale theo lịch rồi scale in khi tải giảm:</strong> tải không cố định theo lịch, không hợp scheduled scaling",
+        "<strong>Lambda scale ECS khi CloudWatch alarm:</strong> thêm phức tạp không cần thiết so với target tracking có sẵn"
+      ]
+    },
+    {
+      "question": 10,
+      "items": [
+        "<strong>FSx for Windows + S3:</strong> dùng cho Windows instance, không tích hợp với S3",
+        "<strong>EBS volume + S3 Glacier:</strong> EBS không cung cấp lưu trữ dùng chung hiệu năng cao qua giao diện file system",
+        "<strong>DataSync + S3 Intelligent-Tiering:</strong> DataSync dùng để di trú/đồng bộ dữ liệu, không phải giải pháp lưu trữ chính"
+      ]
+    },
+    {
+      "question": 11,
+      "items": [
+        "<strong>VPN riêng cho mỗi account mới:</strong> không nối được VPC bằng AWS managed VPN theo cách này, cần định tuyến phức tạp",
+        "<strong>Direct Connect riêng cho mỗi account mới:</strong> tốn kém vì phải có nhiều đường Direct Connect",
+        "<strong>VPC endpoint cho mọi dịch vụ cần dùng:</strong> không tạo được endpoint cho mọi dịch vụ, và vẫn phức tạp với những dịch vụ tạo được"
+      ]
+    },
+    {
+      "question": 12,
+      "items": [
+        "<strong>DX kèm VPN mã hóa chồng lên trên:</strong> VPN riêng biệt mới là backup tốt; VPN chồng lên DX không tăng độ bền, mã hóa không phải độ bền",
+        "<strong>Nhiều public VIF trên một kết nối DX:</strong> virtual interface không tăng độ bền — độ bền phải thiết kế ở tầng kết nối vật lý",
+        "<strong>Nhiều private VIF trên một kết nối DX:</strong> cùng lý do — VIF không tăng độ bền của kết nối"
+      ]
+    },
+    {
+      "question": 13,
+      "items": [
+        "<strong>Export dữ liệu ra S3 rồi dùng Athena:</strong> cần dữ liệu mới nhất, cách này đòi hỏi export liên tục",
+        "<strong>Nạp dữ liệu vào Redshift cluster:</strong> cũng cần export/nạp liên tục, dữ liệu sẽ dần lỗi thời",
+        "<strong>Nạp dữ liệu vào ElastiCache:</strong> phải sửa code ứng dụng; tạo read replica đơn giản hơn nhiều"
+      ]
+    },
+    {
+      "question": 14,
+      "items": [
+        "<strong>Client-side encryption với khóa do S3 quản lý:</strong> không dùng được khóa S3-managed cho client-side encryption",
+        "<strong>Server-side encryption với khóa do khách tự cấp:</strong> mã hóa diễn ra sau khi đã upload lên S3",
+        "<strong>Server-side encryption với khóa lưu trong KMS:</strong> cùng vấn đề — mã hóa diễn ra sau khi đã upload"
+      ]
+    },
+    {
+      "question": 15,
+      "items": [
+        "<strong>Sửa policy S3 trong IAM rồi khởi động lại container:</strong> phải gán quyền qua IAM Role cho task, không phải sửa policy chung rồi relaunch",
+        "<strong>Tạo access key rồi cập nhật task credential ID:</strong> không cập nhật được task credential ID bằng access key, phải dùng role",
+        "<strong>Gắn policy vào IAM group rồi thêm container instance vào group:</strong> không thể thêm container instance vào IAM group"
+      ]
+    },
+    {
+      "question": 16,
+      "items": [
+        "<strong>Tạo IAM user cho vendor + bật MFA:</strong> kém an toàn hơn — phải tạo tài khoản AWS và tự khóa chặt cho họ",
+        "<strong>Bật mã hóa mặc định + để bucket public, gửi URL:</strong> bucket public thì ai cũng truy cập được, mã hóa không giúp gì ở đây",
+        "<strong>Tạo access key từ tài khoản admin rồi chia sẻ:</strong> cực kỳ mất an toàn vì access key đó có quyền admin, không nên chia sẻ"
+      ]
+    },
+    {
+      "question": 17,
+      "items": [
+        "<strong>Storage Gateway — volume gateway:</strong> volume gateway dùng giao thức khối; ở đây đang thay NAS dùng giao thức file nên cần file gateway",
+        "<strong>EFS + VPN IPSec:</strong> mount được qua VPN nhưng độ trễ cao hơn hẳn so với dùng storage gateway",
+        "<strong>S3 bucket + S3 gateway endpoint:</strong> S3 là lưu trữ object, không hợp; gateway endpoint chỉ truy cập được từ VPC, không phải từ trung tâm dữ liệu"
+      ]
+    },
+    {
+      "question": 18,
+      "items": [
+        "<strong>FSx for Lustre:</strong> không phù hợp để di trú một hệ thống Windows File Server",
+        "<strong>EFS + quyền POSIX:</strong> quyền POSIX khác hẳn quyền Windows, cần một giải pháp xác thực khác hoàn toàn",
+        "<strong>S3 bucket + bucket ACL:</strong> chuyển hẳn sang lưu trữ dạng object, cần hệ thống xác thực và quản lý quyền hoàn toàn khác"
+      ]
+    },
+    {
+      "question": 19,
+      "items": [
+        "<strong>Copy dữ liệu vào EBS thay vì file server:</strong> vẫn cần một EC2 chạy Windows để mount cùng giao thức, và không có cache cục bộ độ trễ thấp",
+        "<strong>Copy dữ liệu vào EFS thay vì file server:</strong> không cung cấp cache cục bộ",
+        "<strong>Copy dữ liệu vào S3 Glacier thay vì file server:</strong> không truy cập được ngay với độ trễ thấp"
+      ]
+    },
+    {
+      "question": 20,
+      "items": [
+        "<strong>NLB + PrivateLink endpoint đặt ở VPC chứa cluster ECS:</strong> endpoint phải đặt ở VPC của bên tiêu thụ, không phải VPC cung cấp dịch vụ",
+        "<strong>Gateway endpoint cho ECS:</strong> gateway endpoint không kết nối được tới dịch vụ riêng tư; chỉ dùng cho S3 và DynamoDB",
+        "<strong>Route 53 private hosted zone cho mỗi VPC:</strong> không có cơ chế để hai VPC phân giải địa chỉ của nhau qua cách này, thiếu kết nối nội bộ như VPC peering"
+      ]
+    },
+    {
+      "question": 21,
+      "items": [
+        "<strong>One Zone-IA sau 30 ngày:</strong> không tối ưu chi phí như phương án đúng",
+        "<strong>Standard-IA sau 7 ngày:</strong> chuyển tầng quá sớm — Standard-IA yêu cầu tối thiểu một khoảng thời gian nhất định mới tối ưu chi phí",
+        "<strong>One Zone-IA sau 7 ngày:</strong> cùng lý do — chuyển quá sớm và chọn tầng One Zone không hợp yêu cầu \"highly available\""
+      ]
+    },
+    {
+      "question": 22,
+      "items": [
+        "<strong>ACM tạo chứng chỉ mã hóa đường truyền EC2–RDS:</strong> chỉ mã hóa lúc truyền (in-transit), không phải lúc lưu (at-rest)",
+        "<strong>Data Lifecycle Manager mã hóa dữ liệu khi lưu:</strong> DLM dùng để tự động quản lý snapshot EBS, không phải công cụ mã hóa dữ liệu",
+        "<strong>SSL/TLS bằng KMS CMK để mã hóa volume database:</strong> không cấu hình SSL/TLS bằng KMS CMK được, và SSL/TLS không mã hóa dữ liệu lúc lưu"
+      ]
+    },
+    {
+      "question": 23,
+      "items": [
+        "<strong>Bật storage Auto Scaling cho Aurora:</strong> Aurora tự động scale storage sẵn, không có tính năng \"storage auto scaling\" riêng để bật",
+        "<strong>Dựng Redshift data warehouse để chạy báo cáo:</strong> kém kinh tế hơn và tốn công sao chép dữ liệu sang kho dữ liệu",
+        "<strong>Đổi Aurora sang instance class nhiều CPU hơn:</strong> chưa chắc giải quyết được vấn đề storage, và có thể đắt hơn tùy kích thước instance"
+      ]
+    },
+    {
+      "question": 24,
+      "items": [
+        "<strong>Bật mã hóa mặc định cho bucket:</strong> chỉ mã hóa dữ liệu khi lưu, không giới hạn được ai truy cập",
+        "<strong>Tạo peering connection tới VPC của bucket S3:</strong> không peering được với S3 vì đây là dịch vụ public, không chạy trong VPC",
+        "<strong>Áp IAM policy lên một peering connection:</strong> không áp được IAM policy lên peering connection"
+      ]
+    },
+    {
+      "question": 25,
+      "items": [
+        "<strong>Amazon DynamoDB:</strong> là NoSQL, không tương thích với database MySQL quan hệ",
+        "<strong>EC2 Spot Instances:</strong> vẫn phải tự quản lý instance",
+        "<strong>Kinesis Data Streams:</strong> là dịch vụ streaming dữ liệu, không liên quan tới bài toán này"
+      ]
+    },
+    {
+      "question": 26,
+      "items": [
+        "<strong>AWS Batch + lên lịch qua EventBridge:</strong> Batch thiết kế để chạy job trên nhiều instance; dựng AMI đơn giản và ít vận hành hơn ở đây",
+        "<strong>Đóng container + App Runner chạy theo yêu cầu:</strong> chuyển EC2 sang container không phải cách dễ nhất để làm việc này",
+        "<strong>Copy task thành Lambda function + lên lịch EventBridge:</strong> Lambda tối đa 15 phút, không hợp tác vụ chạy 1 giờ"
+      ]
+    },
+    {
+      "question": 27,
+      "items": [
+        "<strong>Giảm concurrency của Lambda:</strong> lỗi do hết kết nối database, không liên quan tới concurrency của Lambda",
+        "<strong>Đổi loại instance database để nhận nhiều kết nối hơn:</strong> vẫn có downtime khi resize; RDS Proxy giải quyết đúng vấn đề mà không downtime",
+        "<strong>Đổi sang DynamoDB với on-demand scaling:</strong> cần sửa lại ứng dụng nhiều để phù hợp cấu trúc NoSQL"
+      ]
+    },
+    {
+      "question": 28,
+      "items": [
+        "<strong>Nối database và tầng ứng dụng qua RDS Proxy:</strong> RDS Proxy gộp và chia sẻ connection, giúp khả năng scale chứ không trực tiếp cải thiện hiệu năng đọc như một tầng cache",
+        "<strong>Đổi compute layer từ EC2 sang Lambda:</strong> Lambda tối đa 15 phút không hợp bảng xếp hạng, và vấn đề nằm ở tầng database chứ không phải compute",
+        "<strong>Đổi RDS sang DynamoDB:</strong> không giúp giảm tải đọc, và đổi schema sẽ làm thay đổi kiến trúc ứng dụng rất nhiều"
+      ]
+    },
+    {
+      "question": 29,
+      "items": [
+        "<strong>VPN site-to-site trực tiếp tới bucket S3:</strong> vẫn đi qua đường internet của chi nhánh, làm nghẽn traffic bình thường",
+        "<strong>10 thiết bị Snowball trỏ thẳng vào Glacier vault:</strong> Snowball không nạp thẳng vào Glacier được, phải qua S3 Standard trước rồi mới chuyển tầng",
+        "<strong>Copy trực tiếp từ NAS sang S3 rồi lifecycle sang Glacier:</strong> không mount được thiết bị NAS bên thứ ba thẳng vào S3; DataSync khả thi hơn nhưng vẫn tốn băng thông chi nhánh"
+      ]
+    },
+    {
+      "question": 30,
+      "items": [
+        "<strong>SNS báo mỗi khi tạo policy mới:</strong> không thực sự ngăn được việc gắn policy, chỉ gửi thông báo",
+        "<strong>SCP tắt hoạt động IAM toàn bộ account trong OU:</strong> sẽ khiến mọi IAM user không làm được gì trong account đó",
+        "<strong>Giao hết việc IAM cho security team, cấm dev gắn policy:</strong> cách đơn giản hơn là dùng permissions boundary để kiểm soát đúng mức"
+      ]
+    },
+    {
+      "question": 31,
+      "items": [
+        "<strong>AWS WAF web ACL lọc theo IP:</strong> WAF bảo vệ ứng dụng web khỏi tấn công, không phải công cụ kiểm soát traffic outbound theo domain",
+        "<strong>Security group với rule ghi thẳng URL:</strong> không thể đặt URL trong rule của security group",
+        "<strong>ALB đứng trước EC2, định tuyến outbound qua ALB:</strong> ALB nằm trong VPC, không kiểm soát được traffic đi vào/ra khỏi VPC"
+      ]
+    },
+    {
+      "question": 32,
+      "items": [
+        "<strong>S3 + nhiều EC2 xử lý + lưu vào Aurora:</strong> phải chạy EC2 liên tục (tốn kém) hoặc quản lý việc bật/tắt phức tạp",
+        "<strong>EBS Multi-Attach + nhiều EC2 xử lý + lưu vào RDS:</strong> EBS không tối ưu cho kiểu dùng một lần ghi nhiều lần đọc như thế này",
+        "<strong>SQS + ECS EC2 launch type xử lý + lưu vào RDS:</strong> SQS không thiết kế cho kiểu lưu trữ ghi-một-lần-đọc-nhiều-lần này"
+      ]
+    },
+    {
+      "question": 33,
+      "items": [
+        "<strong>DynamoDB transactions để thông báo:</strong> transaction dùng để gộp nhiều thao tác thành một, không phải cơ chế thông báo",
+        "<strong>Publish message tới 4 SNS topic riêng:</strong> quản lý 4 topic tốn công hơn nhiều; DynamoDB Streams đã làm được việc này ngay trong DynamoDB",
+        "<strong>Thêm cờ đánh dấu + cron job quét bảng mỗi phút:</strong> viết cron job tốn công hơn hẳn so với dùng DynamoDB Streams có sẵn"
+      ]
+    },
+    {
+      "question": 34,
+      "items": [
+        "<strong>DataSync chia sẻ thành hệ thống file mount được:</strong> không tạo ra hệ thống file Lustre được quản lý như yêu cầu",
+        "<strong>Storage Gateway file gateway + chia sẻ theo giao thức yêu cầu:</strong> cùng lý do — không tạo ra được hệ thống Lustre được quản lý",
+        "<strong>EFS cấu hình hỗ trợ Lustre:</strong> EFS không hỗ trợ giao thức Lustre theo cách này"
+      ]
+    },
+    {
+      "question": 35,
+      "items": [
+        "<strong>Predictive scaling theo CPU:</strong> predictive scaling không hợp traffic khó đoán; CPU cũng không phản ánh đúng tải hàng đợi bằng độ sâu queue",
+        "<strong>ElastiCache cho DynamoDB + scheduled scaling:</strong> DynamoDB không phải nút thắt ở đây, và scheduled scaling không xử lý được đỉnh tải bất ngờ",
+        "<strong>CloudFront cache tầng web + scale theo request count:</strong> vấn đề nằm ở tầng xử lý, không phải nội dung tĩnh hay lượng request ở tầng web"
+      ]
+    },
+    {
+      "question": 36,
+      "items": [
+        "<strong>Dựng EC2 đa Region + ALB + Global Accelerator:</strong> di trú sang EC2 và cấu hình Global Accelerator phức tạp và tốn công bảo trì hơn hẳn",
+        "<strong>CloudFront + nhiều bucket S3 đa Region + replication:</strong> thêm bucket và rule replication làm tăng độ phức tạp không cần thiết",
+        "<strong>Global Accelerator trỏ thẳng vào bucket S3:</strong> Global Accelerator không hỗ trợ trực tiếp S3 bucket làm endpoint"
+      ]
+    },
+    {
+      "question": 37,
+      "items": [
+        "<strong>AWS Managed Microsoft AD + trust một chiều:</strong> thêm gánh nặng vận hành so với dùng AD Connector đơn giản hơn",
+        "<strong>Tạo IAM user riêng cho từng người + AWS Config:</strong> tạo và quản lý IAM user thủ công cho đội ngũ toàn cầu rất dễ sai sót và tốn công",
+        "<strong>Dựng OIDC identity provider riêng:</strong> thêm phức tạp không cần thiết cho bài toán quản lý danh tính nhân sự nội bộ"
+      ]
+    },
+    {
+      "question": 38,
+      "items": [
+        "<strong>DynamoDB provisioned capacity 1 Region + Streams tự viết đồng bộ:</strong> tự viết cơ chế đồng bộ liên Region tốn công vận hành, và một Region chính không đảm bảo độ trễ thấp toàn cầu",
+        "<strong>Lưu vào S3 + Cross-Region Replication + Lambda cập nhật:</strong> S3 không hợp workload giao dịch, độ trễ thấp như mạng xã hội; DynamoDB phù hợp hơn",
+        "<strong>DAX + 1 Region + Cross-Region Replication thủ công:</strong> DAX chỉ giảm độ trễ đọc, không tạo ra tính sẵn sàng toàn cầu; đồng bộ thủ công thêm phức tạp"
+      ]
+    },
+    {
+      "question": 39,
+      "items": [
+        "<strong>EventBridge → Step Functions → Lambda + Comprehend → DynamoDB TTL:</strong> thêm EventBridge và Step Functions là phức tạp không cần thiết so với luồng đơn giản hơn",
+        "<strong>Ghi thẳng vào Redshift + Redshift ML phân tích + lifecycle S3:</strong> Redshift hợp truy vấn phân tích, không tối ưu cho phân tích cảm xúc thời gian thực",
+        "<strong>Server on-premises nhận request + model ML tự viết:</strong> tự quản lý server on-premises tăng gánh nặng vận hành không cần thiết"
+      ]
+    },
+    {
+      "question": 40,
+      "items": [
+        "<strong>Tạo AMI + 2 EC2 On-Demand cố định + ALB:</strong> thêm một instance cố định không co giãn động được, dễ lãng phí lúc vắng khách",
+        "<strong>Redesign hoàn toàn sang Lambda + SQS + DynamoDB:</strong> redesign serverless tốn công phát triển lớn, chưa chắc rẻ hơn dùng Auto Scaling sẵn có",
+        "<strong>Nâng cấp instance lớn hơn theo lịch + Route 53 chia traffic:</strong> nâng cấp kích thước không co giãn động được; Route 53 không tự phân phối traffic kiểu này"
+      ]
+    },
+    {
+      "question": 41,
+      "items": [
+        "<strong>S3 bucket + quét định kỳ tìm file mới:</strong> S3 không hợp việc nạp và xử lý thời gian thực, quét định kỳ gây độ trễ",
+        "<strong>Kinesis Data Streams + Lambda xử lý:</strong> thêm phức tạp vận hành không cần thiết; SQS đơn giản và nhẹ vận hành hơn cho bài toán này",
+        "<strong>DynamoDB lưu tạm + query dữ liệu chưa xử lý + TTL dọn dẹp:</strong> dùng DynamoDB làm nơi lưu tạm kém hiệu quả và phức tạp hơn; SQS sinh ra đúng cho việc xếp hàng này"
+      ]
+    },
+    {
+      "question": 42,
+      "items": [
+        "<strong>SSM Parameter Store + Lambda tự viết xoay vòng 30 ngày:</strong> Parameter Store không tích hợp sẵn xoay vòng cho Aurora, phải tự viết Lambda thêm phức tạp",
+        "<strong>Cognito sinh credential tạm cho database:</strong> Cognito sinh ra để quản lý danh tính người dùng, không phải để quản lý credential database",
+        "<strong>Lưu credential trong DynamoDB + Lambda tự xoay vòng:</strong> DynamoDB không phải dịch vụ thiết kế để lưu/quản lý credential database, cần tự viết thêm nhiều"
+      ]
+    },
+    {
+      "question": 43,
+      "items": [
+        "<strong>DynamoDB on-demand + PITR:</strong> DynamoDB không hỗ trợ sẵn dữ liệu quan hệ và transaction như yêu cầu — Aurora Serverless hợp hơn",
+        "<strong>Database mã nguồn mở trên EC2 Spot + backup S3 Intelligent-Tiering:</strong> tự quản lý database trên Spot tăng độ phức tạp và rủi ro gián đoạn",
+        "<strong>RDS MySQL Multi-AZ + Provisioned IOPS + backup Glacier Flexible:</strong> Provisioned IOPS tốn kém không cần thiết; Glacier Flexible không hợp backup cần truy cập nhanh"
+      ]
+    },
+    {
+      "question": 44,
+      "items": [
+        "<strong>S3 File Gateway mount NFS/SMB:</strong> File Gateway hợp workload file, trong khi ảnh y tế thường cần truy cập cấp khối (block-level)",
+        "<strong>Snowball Edge + di trú định kỳ + Transfer Acceleration:</strong> Snowball Edge là công cụ chuyển dữ liệu, không phải cổng lưu trữ luôn sẵn sàng cho truy cập độ trễ thấp",
+        "<strong>Storage Gateway Tape Gateway + Glacier Instant Retrieval:</strong> Tape Gateway thiết kế cho backup/lưu trữ, không hợp dữ liệu cần truy cập thường xuyên"
+      ]
+    },
+    {
+      "question": 45,
+      "items": [
+        "<strong>VPN Site-to-Site riêng cho mỗi account mới:</strong> dựng VPN riêng cho từng account tốn công vận hành và chi phí liên tục; Direct Connect + transit gateway hiệu quả hơn",
+        "<strong>VPC peering giữa VPC DX và từng account mới:</strong> VPC peering không co giãn tốt khi quản lý nhiều account; Transit Gateway sinh ra cho việc này",
+        "<strong>Direct Connect riêng cho mỗi account mới:</strong> tạo nhiều kết nối Direct Connect tốn kém và không cần thiết"
+      ]
+    },
+    {
+      "question": 46,
+      "items": [
+        "<strong>FSx for Lustre tích hợp S3:</strong> Lustre thiết kế cho HPC và lưu trữ tạm, không bền vững lâu dài bằng EFS",
+        "<strong>EC2 làm NFS server tự chế, gắn EBS rồi chia sẻ:</strong> một EC2 đóng vai NFS server là điểm lỗi đơn lẻ, giảm tính sẵn sàng",
+        "<strong>S3 + REST API cho các EC2 tự upload/download:</strong> S3 là lưu trữ object chứ không phải hệ thống file, phải sửa ứng dụng nhiều để gọi API"
+      ]
+    },
+    {
+      "question": 47,
+      "items": [
+        "<strong>AWS Backup 30 ngày cho automated + Lambda tự xóa manual cũ:</strong> RDS automated backup đã hỗ trợ sẵn retention, không cần thêm AWS Backup ở đây",
+        "<strong>Tắt automated backup, dùng AWS Backup daily 30 ngày:</strong> tắt automated backup tăng rủi ro vận hành, không kinh tế bằng dùng tính năng retention có sẵn",
+        "<strong>Giữ nguyên cả 2 loại backup + CloudWatch Events + Lambda tự xóa cũ:</strong> thêm CloudWatch Events và Lambda phức tạp hơn hẳn so với dùng retention sẵn có của RDS"
+      ]
+    },
+    {
+      "question": 48,
+      "items": [
+        "<strong>EC2 active-passive 2 AZ + S3 File Gateway:</strong> S3 File Gateway cấp lưu trữ qua giao diện file (NFS), không tương thích với Windows failover clustering cần lưu trữ khối",
+        "<strong>Storage Gateway cached volume + Windows cluster 2 AZ:</strong> Storage Gateway không thiết kế cho lưu trữ khối sẵn sàng cao trong AWS-native workload, thêm phức tạp",
+        "<strong>EC2 active-passive 2 AZ + EFS Standard:</strong> EFS là hệ thống file dùng chung, không phải lưu trữ khối, và không hỗ trợ Windows failover clustering"
+      ]
+    },
+    {
+      "question": 49,
+      "items": [
+        "<strong>RDS + gp3 + read replica:</strong> read replica giúp đọc nhiều nhưng tốn thêm chi phí/vận hành hơn Aurora Serverless v2",
+        "<strong>DynamoDB on-demand:</strong> DynamoDB là NoSQL, không đáp ứng yêu cầu database quan hệ",
+        "<strong>RDS + magnetic storage + Multi-AZ:</strong> magnetic storage đã lỗi thời, hiệu năng hạn chế và không kinh tế cho tải đọc nhiều"
+      ]
+    },
+    {
+      "question": 50,
+      "items": [
+        "<strong>EC2 tự xử lý luồng + Glue + Athena + QuickSight:</strong> EC2 tự xử lý tăng gánh vận hành, không tận dụng được dịch vụ streaming gốc như Kinesis; Athena không hợp gần thời gian thực",
+        "<strong>EMR xử lý + lưu DynamoDB + CloudWatch dashboard:</strong> EMR hợp xử lý dữ liệu lớn theo lô, không hợp streaming thời gian thực; DynamoDB không phải công cụ tìm kiếm",
+        "<strong>MSK nạp dữ liệu + Redshift phân tích:</strong> Redshift thiết kế cho phân tích theo lô (batch), không hợp phân tích luồng thời gian thực"
+      ]
+    },
+    {
+      "question": 51,
+      "items": [
+        "<strong>SSE-S3 + CRR + Redshift Spectrum truy vấn:</strong> Redshift Spectrum không hoàn toàn serverless, vẫn phải quản lý cluster Redshift",
+        "<strong>CRR + SSE-S3 + Athena truy vấn:</strong> SSE-S3 không đạt mức bảo mật như SSE-KMS, vốn cần cho yêu cầu tuân thủ",
+        "<strong>CRR + SSE-KMS multi-Region + Glue ETL + Redshift:</strong> Glue và Redshift cần quản lý thêm, không tiết kiệm bằng Athena cho truy vấn SQL đơn giản"
+      ]
+    },
+    {
+      "question": 52,
+      "items": [
+        "<strong>Reader endpoint phân phối tự động qua mọi replica:</strong> reader endpoint chia đều cho tất cả replica trong cluster, không giới hạn đúng 3 replica cần",
+        "<strong>Clone cluster rồi dùng writer endpoint của bản clone:</strong> nhân bản dữ liệu tốn kém và phức tạp không cần thiết; writer endpoint cũng không phân phối được giữa các replica",
+        "<strong>Trỏ thẳng vào instance endpoint của 3 replica:</strong> tự quản lý kết nối tới từng endpoint riêng lẻ kém hiệu quả, không tự động phân phối"
+      ]
+    },
+    {
+      "question": 53,
+      "items": [
+        "<strong>Transit Gateway quản lý routing giữa subnet và pod:</strong> Transit Gateway dùng để nối nhiều VPC/mạng ngoài, không cần cho việc định cấu hình subnet trong cùng một VPC",
+        "<strong>VPN Site-to-Site giữa subnet và cluster EKS:</strong> VPC và cluster EKS đã nằm cùng môi trường AWS, không cần VPN cho giao tiếp nội bộ",
+        "<strong>Network policy Kubernetes ép pod chạy đúng node/subnet:</strong> network policy kiểm soát traffic giữa các pod, không dùng để cấu hình subnet cho pod"
+      ]
+    },
+    {
+      "question": 54,
+      "items": [
+        "<strong>Tạo AMI + launch template mới:</strong> chỉ tạo AMI và template chưa giải quyết được vấn đề scale nếu không gắn vào Auto Scaling group",
+        "<strong>ASG + ALB để \"scale vertically\":</strong> scale vertically nghĩa là đổi loại instance, không phải dùng ASG hay load balancer",
+        "<strong>Compute Optimizer để \"scale horizontally\":</strong> scale horizontally là thêm nhiều instance, không cần khuyến nghị đổi loại instance từ Compute Optimizer"
+      ]
+    },
+    {
+      "question": 55,
+      "items": [
+        "<strong>Gộp file lớn + Glacier Instant Retrieval năm đầu, Deep Archive sau:</strong> gộp file tăng vận hành; Glacier Instant Retrieval không cần thiết cho dữ liệu chỉ truy cập 1-2 lần",
+        "<strong>Gộp file lớn + Standard-IA rồi Glacier Instant Retrieval sau 1 năm:</strong> chuyển sang Glacier Instant Retrieval không cần thiết và kém kinh tế hơn so với Deep Archive",
+        "<strong>Glacier Instant Retrieval ngay từ đầu, rồi Flexible Retrieval sau:</strong> không cần Glacier Instant Retrieval ngay năm đầu; Standard-IA kinh tế hơn cho giai đoạn này"
+      ]
+    },
+    {
+      "question": 56,
+      "items": [
+        "<strong>IAM policy chặn xóa snapshot với mọi user:</strong> chặn hẳn việc xóa sẽ cản luôn cả việc dọn snapshot hết hạn hợp lệ, tăng chi phí lưu trữ",
+        "<strong>Copy snapshot sang Region khác hằng ngày + retention riêng:</strong> tăng chi phí và độ phức tạp không cần thiết khi Recycle Bin đã giải quyết được vấn đề",
+        "<strong>Data Lifecycle Manager tạo snapshot với rule retention tự động:</strong> DLM quản lý được retention nhưng không tự nó ngăn xóa nhầm — cần thêm Recycle Bin làm lớp bảo vệ"
+      ]
+    },
+    {
+      "question": 57,
+      "items": [
+        "<strong>Active-active 2 Region, tự chọn endpoint gần nhất:</strong> ứng dụng phải tự quản lý logic định tuyến và failover, tăng gánh vận hành",
+        "<strong>Active-passive + Multi-Region Access Points, endpoint riêng từng Region:</strong> cấu hình active-passive gây trễ khi failover và cần can thiệp thủ công nhiều hơn",
+        "<strong>Gửi thẳng theo Region gần nhất + cross-account replication đồng bộ:</strong> không tối ưu định tuyến, và vẫn cần failover thủ công, tăng gánh quản lý"
+      ]
+    },
+    {
+      "question": 58,
+      "items": [
+        "<strong>S3 + ElastiCache cho bucket:</strong> ElastiCache dùng cho dữ liệu trong bộ nhớ, không tối ưu truy cập S3 cho nội dung tĩnh",
+        "<strong>AWS Amplify + ALB trỏ vào Amplify:</strong> Amplify đã là dịch vụ quản lý hoàn chỉnh cho web tĩnh, không cần thêm ALB",
+        "<strong>AWS Amplify + EC2 cache website:</strong> dùng EC2 để cache thêm phức tạp và chi phí không cần thiết cho một site tĩnh"
+      ]
+    },
+    {
+      "question": 59,
+      "items": [
+        "<strong>Glue crawler + Lake Formation quản lý data lake:</strong> tạo được kho dữ liệu tập trung nhưng tốn công dựng pipeline nạp dữ liệu và quản lý schema",
+        "<strong>RDS cluster + DMS nạp dữ liệu bảo mật từ nhiều nguồn:</strong> DMS không thiết kế để thu thập và chuẩn hóa dữ liệu bảo mật; dựng RDS cho việc này thừa phức tạp",
+        "<strong>Lambda tự viết lấy dữ liệu JSON rồi lưu S3:</strong> khả thi nhưng cần tự phát triển và bảo trì liên tục, kém hiệu quả hơn dùng dịch vụ quản lý sẵn như Security Lake"
+      ]
+    },
+    {
+      "question": 60,
+      "items": [
+        "<strong>ALB+ASG Region 2, desired capacity tối thiểu + Read Replica + Route 53 active-active:</strong> active-active không cần thiết và tốn kém hơn; read replica cũng không cung cấp khả năng ghi",
+        "<strong>AWS Backup định kỳ + dựng hạ tầng bằng CloudFormation khi có sự cố:</strong> tiết kiệm chi phí hơn nhưng RTO tăng cao vì phải dựng hạ tầng và khôi phục dữ liệu sau sự cố",
+        "<strong>Hạ tầng DR đầy đủ Region 2 + Aurora Cross-Region Replication + CloudWatch alarm tăng capacity:</strong> kém hiệu quả vận hành hơn Aurora global database, và thêm phức tạp không cần thiết"
+      ]
+    },
+    {
+      "question": 61,
+      "items": [
+        "<strong>Route 53 active-passive + S3 static error page:</strong> chưa phải ít vận hành nhất vì vẫn cần can thiệp thủ công để chuyển ngược lại trang chính",
+        "<strong>Route 53 weighted routing, tăng trọng số S3 khi có sự cố:</strong> cần can thiệp thủ công và có độ trễ từ lúc phát hiện sự cố tới lúc xử lý",
+        "<strong>Route 53 active-active giữa ALB và EC2 chứa trang lỗi:</strong> ở chế độ active-active, traffic sẽ bị chia đôi giữa website thật và trang lỗi thay vì chỉ hiện lỗi khi cần"
+      ]
+    },
+    {
+      "question": 62,
+      "items": [
+        "<strong>Scheduled action đặt min/max = 10 trước giờ làm việc:</strong> min/max chỉ quy định giới hạn CÓ THỂ chạy, desired capacity mới là số lượng THỰC SỰ muốn chạy",
+        "<strong>Step scaling giảm ngưỡng CPU + giảm cooldown:</strong> vẫn có độ trễ trước khi instance sẵn sàng phục vụ, có thể khiến chạy dư thừa instance cả ngày",
+        "<strong>Target tracking giảm ngưỡng CPU + giảm cooldown:</strong> cùng vấn đề — vẫn trễ và tốn kém hơn, có thể chưa kịp sẵn sàng đúng đầu giờ làm việc"
+      ]
+    },
+    {
+      "question": 63,
+      "items": [
+        "<strong>STANDARD_IA sau 30 ngày, GLACIER sau 90 ngày:</strong> không khớp đúng yêu cầu \"không cần nữa\" sau 90 ngày — phải hết hạn (expire), không phải chuyển tầng",
+        "<strong>STANDARD_IA sau 30 ngày, ONEZONE_IA sau 90 ngày:</strong> cùng vấn đề — sau 90 ngày object không còn cần thiết, phải expire chứ không chuyển tầng tiếp",
+        "<strong>REDUCED_REDUNDANCY sau 30 ngày, expire sau 90 ngày:</strong> REDUCED_REDUNDANCY là tầng lưu trữ lỗi thời, không phù hợp mô tả \"truy cập thường xuyên\" ban đầu"
+      ]
+    },
+    {
+      "question": 64,
+      "items": [
+        "<strong>Cùng một ECS task xử lý cả 2 phần + Kinesis Firehose:</strong> Firehose dùng cho streaming dữ liệu, không phải công cụ tách rời hai phần xử lý; SQS hợp hơn để báo hiệu hoàn tất",
+        "<strong>Hai ECS task riêng + SNS thông báo khi xong:</strong> SNS hợp khi cần báo nhiều dịch vụ AWS cùng lúc; ở đây chỉ cần một hàng đợi đơn giản như SQS",
+        "<strong>DynamoDB lưu kết quả phần một:</strong> DynamoDB có giới hạn kích thước mỗi item, không phù hợp cho việc này"
+      ]
+    },
+    {
+      "question": 65,
+      "items": [
+        "<strong>EC2 Proxy đặt trước ALB + tự cấu hình failover:</strong> không đảm bảo định tuyến chính xác tới Region gần nhất, failover chỉ trong 1 Region, còn tạo điểm nghẽn/kém dự phòng",
+        "<strong>Route 53 Alias record mỗi ALB + latency-based routing:</strong> định tuyến theo latency và failover được, nhưng traffic không đi qua mạng xương sống toàn cầu của AWS",
+        "<strong>CloudFront với nhiều custom origin theo Region:</strong> cấu hình được HA nhưng traffic vẫn không đi qua mạng toàn cầu của AWS theo đúng yêu cầu"
+      ]
+    }
+  ]
+}

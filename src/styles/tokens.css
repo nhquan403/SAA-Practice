@@ -1,0 +1,65 @@
+/* Design tokens. Each exam picks an accent with data-accent (see `color` in
+   src/content/schema.ts); text on an accent is always --ink, in both themes. */
+:root {
+  color-scheme: light;
+  --font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  --ink: #17131f;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --fill: #f6f4f9;
+  --border: #e5e1ec;
+  --control-border: #857d95;
+  --text: #17131f;
+  --text-soft: #453e54;
+  --text-muted: #635b73;
+
+  --good: #00663f;
+  --good-tint: #d9f8e6;
+  --good-border: #3fcb8a;
+  --good-vivid: #2fd68c;
+  --bad: #b3152f;
+  --bad-tint: #ffe5e7;
+  --bad-border: #ff8c98;
+  --bad-vivid: #ff7a88;
+  --note-tint: #fff3cf;
+
+  --radius: 20px;
+  --radius-sm: 14px;
+  --shadow: 0 16px 56px rgb(23 19 31 / 0.24);
+  --fast: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-accent='orange'] { --accent: #ff9838; --accent-tint: #fff0df; --accent-text: #994000; }
+[data-accent='blue'] { --accent: #6ea1ff; --accent-tint: #e7efff; --accent-text: #1b4bbd; }
+[data-accent='green'] { --accent: #2fd6a3; --accent-tint: #dcf9ef; --accent-text: #00664a; }
+[data-accent='pink'] { --accent: #ff90c2; --accent-tint: #ffe9f3; --accent-text: #a31459; }
+[data-accent='yellow'] { --accent: #ffd02e; --accent-tint: #fff6d3; --accent-text: #755200; }
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121018;
+  --surface: #1e1a28;
+  --fill: #262131;
+  --border: #373146;
+  --control-border: #8d839f;
+  --text: #f5f2fa;
+  --text-soft: #cbc4d8;
+  --text-muted: #a79eb8;
+
+  --good: #6fe6ae;
+  --good-tint: #12362a;
+  --good-border: #2b8f65;
+  --bad: #ffa1ab;
+  --bad-tint: #421d28;
+  --bad-border: #a8485a;
+  --note-tint: #352a10;
+
+  --shadow: 0 16px 56px rgb(0 0 0 / 0.7);
+}
+
+[data-theme='dark'] [data-accent] {
+  --accent-tint: color-mix(in srgb, var(--accent) 18%, #1e1a28);
+  --accent-text: color-mix(in srgb, var(--accent) 75%, #ffffff);
+}

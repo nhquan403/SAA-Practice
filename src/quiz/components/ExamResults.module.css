@@ -1,0 +1,42 @@
+.results {
+  margin-top: 40px;
+  padding: 28px 32px;
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.score {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.results [data-passed='true'] {
+  color: var(--good);
+}
+
+.results [data-passed='false'] {
+  color: var(--bad);
+}
+
+.results h2 {
+  margin: 20px 0 8px;
+  font-size: 16px;
+}
+
+.results [role='alert'] {
+  margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .results {
+    padding: 20px 16px;
+    font-size: 15px;
+  }
+
+  .score {
+    font-size: 44px;
+  }
+}

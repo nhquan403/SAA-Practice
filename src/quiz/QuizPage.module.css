@@ -1,0 +1,99 @@
+.page {
+  --header-height: 72px;
+  --dock-height: 74px;
+  min-height: 100dvh;
+  padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom));
+}
+
+.header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  padding: 0 max(24px, calc((100% - 760px) / 2)) 4px;
+  background: var(--bg);
+}
+
+.main {
+  max-width: 808px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.heading h1 {
+  font-size: 26px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.heading h1 span {
+  color: var(--text-muted);
+  font-size: 0.7em;
+  font-weight: 500;
+}
+
+.questions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.questions > * {
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.questions > * + * {
+  padding-top: 32px;
+  border-top: 2px solid var(--border);
+}
+
+.study {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 56px;
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.source {
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.source a {
+  color: inherit;
+}
+
+/* Phones: the question starts right under the bar. Its number is in the dock,
+   and the mode switch is in the question list. */
+@media (max-width: 760px), (max-height: 500px) {
+  .page {
+    --header-height: 50px;
+    --dock-height: 54px;
+  }
+
+  .header {
+    padding: 0;
+  }
+
+  .main {
+    padding: 14px 16px 32px;
+  }
+
+  .heading {
+    display: none;
+  }
+
+  .study {
+    margin-top: 40px;
+  }
+}

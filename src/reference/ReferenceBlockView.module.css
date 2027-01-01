@@ -1,0 +1,182 @@
+.concepts {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.concepts th {
+  padding: 8px 12px;
+  background: var(--fill);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.concepts td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.concepts td:first-child {
+  width: 24%;
+  font-weight: 600;
+}
+
+.concepts td:last-child {
+  width: 130px;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sources > * {
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--fill);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sources a {
+  color: var(--accent-text);
+  background: var(--accent-tint);
+}
+
+.sources a:hover {
+  text-decoration: underline;
+}
+
+.traps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.traps li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 2px var(--border);
+  font-size: 15px;
+}
+
+.traps h3 {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.traps .sources {
+  margin-top: auto;
+}
+
+.block {
+  margin-top: 28px;
+}
+
+.block h3 {
+  margin-bottom: 8px;
+  font-size: 17px;
+}
+
+.facts {
+  margin: 0;
+  font-size: 15px;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.tips {
+  display: grid;
+  gap: 12px;
+  padding-left: 24px;
+  font-size: 15px;
+}
+
+.glossary {
+  margin-top: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+}
+
+.glossary summary {
+  min-height: 52px;
+  padding: 13px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.glossary summary span {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.glossary dl {
+  padding: 0 18px 8px;
+}
+
+/* Tables read as cards here: three columns do not fit a phone. */
+@media (max-width: 760px) {
+  .concepts thead {
+    display: none;
+  }
+
+  .concepts tr {
+    display: grid;
+    gap: 4px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .concepts td,
+  .concepts td:is(:first-child, :last-child) {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .concepts,
+  .traps li,
+  .facts,
+  .tips {
+    font-size: 14px;
+  }
+
+  .traps h3 {
+    font-size: 15px;
+  }
+
+  .sources > * {
+    padding: 6px 10px;
+  }
+
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

@@ -1,0 +1,45 @@
+.heading {
+  font-size: 16px;
+}
+
+.heading button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  transition: background-color var(--fast);
+}
+
+.heading button:hover {
+  background: var(--accent-tint);
+}
+
+.heading span {
+  flex: 1;
+}
+
+.heading svg:last-child {
+  transition: transform var(--fast);
+}
+
+.heading [aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+
+.content {
+  padding: 24px 4px 32px;
+}
+
+@media (max-width: 760px) {
+  .heading,
+  .content {
+    font-size: 15px;
+  }
+}
