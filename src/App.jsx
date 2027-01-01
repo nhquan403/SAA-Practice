@@ -13,7 +13,7 @@ const COURSES = [
     id: 'saa',
     label: 'AWS SAA',
     title: 'AWS SAA Practice',
-    tabs: [...quizTabs(''), { id: 'ref', label: '📘 Tài liệu', src: 'reference.html' }],
+    tabs: [...quizTabs(''), { id: 'ref', label: 'Tài liệu', src: 'reference.html' }],
   },
   {
     id: 'claude',
@@ -21,7 +21,7 @@ const COURSES = [
     title: 'Claude Developer Practice',
     tabs: [
       ...quizTabs('claude-dev/'),
-      { id: 'ref', label: '📘 Tài liệu', src: 'claude-dev/reference.html' },
+      { id: 'ref', label: 'Tài liệu', src: 'claude-dev/reference.html' },
     ],
   },
   {
@@ -30,7 +30,7 @@ const COURSES = [
     title: 'Claude Architect Pro Practice',
     tabs: [
       ...quizTabs('claude-architect/', 3),
-      { id: 'ref', label: '📘 Tài liệu', src: 'claude-architect/reference.html' },
+      { id: 'ref', label: 'Tài liệu', src: 'claude-architect/reference.html' },
     ],
   },
   {
@@ -39,7 +39,7 @@ const COURSES = [
     title: 'Claude Architect Foundations Practice',
     tabs: [
       ...quizTabs('claude-architect-foundations/'),
-      { id: 'ref', label: '📘 Tài liệu', src: 'claude-architect-foundations/reference.html' },
+      { id: 'ref', label: 'Tài liệu', src: 'claude-architect-foundations/reference.html' },
     ],
   },
   {
@@ -57,16 +57,15 @@ const ALL_TABS = COURSES.flatMap((c) =>
 
 const TAB_STATE_KEY = 'practice-app-tabs'
 
-// Only the Claude courses' pages read this key (they share one theme); writing
-// it from here reaches their already-open frames through the storage event.
+// public/shared/theme.js reads this key in the shell and in every page; writing
+// it from here reaches the already-open frames through the storage event.
 const THEME_KEY = 'claude-dev-theme'
-const THEMED_COURSES = new Set(['claude', 'ccar', 'ccarf', 'ccao'])
 
 function readSavedTheme() {
   try {
-    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'
+    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'
   } catch {
-    return 'dark'
+    return 'light'
   }
 }
 
@@ -104,7 +103,6 @@ export default function App() {
 
   const course = COURSES.find((c) => c.id === courseId)
   const activeKey = activeByCourse[courseId]
-  const themed = THEMED_COURSES.has(courseId)
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark'
@@ -120,21 +118,21 @@ export default function App() {
     document.title = course.title
   }, [course])
 
-  // On narrow screens the tab rows scroll sideways; keep the selected course
-  // and tab in view (e.g. after a reload restores a course near the end).
-  useEffect(() => {
-    for (const selector of ['.tab-course-active', '.tab-active']) {
-      document.querySelector(selector)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-    }
-  }, [courseId, activeKey])
-
-  // Match the tab bar's background (--bg-card) for each shell theme.
-  const shellTheme = themed ? theme : 'dark'
+  // The quiz list scrolls sideways on narrow screens; keep the selected one in
+  // view (e.g. after a reload restores a quiz near the end).
   useEffect(() => {
     document
+      .querySelector('.quiz-link[aria-current]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [courseId, activeKey])
+
+  // theme-color matches the navigation's background (--bg-card).
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', shellTheme === 'light' ? '#ffffff' : '#12121a')
-  }, [shellTheme])
+      ?.setAttribute('content', theme === 'light' ? '#ffffff' : '#182030')
+  }, [theme])
 
   useEffect(() => {
     try {
@@ -156,47 +154,76 @@ export default function App() {
   }
 
   return (
-    <div className="app" data-theme={shellTheme}>
-      <div className="tabs tabs-courses" role="group" aria-label="Khoá học">
-        {COURSES.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            className={c.id === courseId ? 'tab tab-course tab-course-active' : 'tab tab-course'}
-            aria-current={c.id === courseId ? 'true' : undefined}
-            onClick={() => selectTab(activeByCourse[c.id])}
-          >
-            {c.label}
-          </button>
-        ))}
-        {themed && (
-          <button
-            type="button"
-            className="tab tab-course tab-theme"
-            aria-pressed={theme === 'light'}
-            onClick={toggleTheme}
-          >
-            {theme === 'dark' ? '☀️ Sáng' : '🌙 Tối'}
-          </button>
-        )}
-      </div>
+    <div className="app">
+      <nav className="sidebar" aria-label="Khoá học và quiz">
+        <div className="brand">
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="32" height="32" />
+          <span>Ôn thi</span>
+        </div>
 
-      <div className="tabs" role="group" aria-label="Quizzes và tài liệu">
-        {course.tabs.map((t) => {
-          const key = `${course.id}:${t.id}`
-          return (
-            <button
-              key={key}
-              type="button"
-              className={key === activeKey ? 'tab tab-active' : 'tab'}
-              aria-current={key === activeKey ? 'true' : undefined}
-              onClick={() => selectTab(key)}
-            >
-              {t.label}
-            </button>
-          )
-        })}
-      </div>
+        {/* Narrow screens pick the course here; wide ones use the list below. */}
+        <select
+          className="course-select"
+          aria-label="Chọn khoá học"
+          value={courseId}
+          onChange={(e) => selectTab(activeByCourse[e.target.value])}
+        >
+          {COURSES.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-label={theme === 'dark' ? 'Chuyển sang nền sáng' : 'Chuyển sang nền tối'}
+          title={theme === 'dark' ? 'Nền sáng' : 'Nền tối'}
+          onClick={toggleTheme}
+        >
+          <span className={`icon ${theme === 'dark' ? 'icon-sun' : 'icon-moon'}`} aria-hidden="true" />
+        </button>
+
+        <ul className="courses">
+          {COURSES.map((c) => {
+            const open = c.id === courseId
+            return (
+              <li key={c.id} className={open ? 'course course-open' : 'course'}>
+                <button
+                  type="button"
+                  className="course-link"
+                  aria-expanded={open}
+                  onClick={() => selectTab(activeByCourse[c.id])}
+                >
+                  {c.label}
+                  <span className="icon icon-chevron" aria-hidden="true" />
+                </button>
+                {open && (
+                  <ul className="quiz-list">
+                    {c.tabs.map((t) => {
+                      const key = `${c.id}:${t.id}`
+                      return (
+                        <li key={key}>
+                          <button
+                            type="button"
+                            className="quiz-link"
+                            aria-current={key === activeKey ? 'page' : undefined}
+                            onClick={() => selectTab(key)}
+                          >
+                            {t.id === 'ref' && <span className="icon icon-book" aria-hidden="true" />}
+                            {t.label}
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
 
       {/*
         A tab loads on first visit and then stays mounted — across course

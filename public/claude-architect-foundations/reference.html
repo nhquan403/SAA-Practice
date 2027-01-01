@@ -5,260 +5,19 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>
-        // Theme chosen from the app bar; without a choice the page follows the system.
-        (function () {
-            const KEY = "claude-dev-theme";
-            const apply = value => {
-                if (value === "light" || value === "dark") document.documentElement.dataset.theme = value;
-                else delete document.documentElement.dataset.theme;
-            };
-            try { apply(localStorage.getItem(KEY)); } catch (e) { /* storage blocked: keep the default */ }
-            window.addEventListener("storage", e => { if (e.key === KEY) apply(e.newValue); });
-        })();
-    </script>
 <title>Claude Architect Foundations Reference Map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#f5f6f4; --surface:#ffffff; --surface-alt:#eef2ee; --text:#182029; --muted:#5c6670;
-  --border:#dbe1dc; --accent:#1f6f78; --accent-ink:#0f4a51; --accent-soft:#e4f1f1;
-  --warn:#a15a1f; --warn-soft:#f7ecdf; --warn-border:#e3c49a;
-  --good:#3c7a4e; --good-soft:#e9f3ea;
-  --code-bg:#eef1f5; --code-text:#2c3b45; --mark-bg:#fff1b8;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#111820; --surface:#172029; --surface-alt:#1c2630; --text:#dce4ea; --muted:#8fa0ab;
-    --border:#2b3742; --accent:#5fc2bd; --accent-ink:#bfeae6; --accent-soft:#173936;
-    --warn:#e2a465; --warn-soft:#3a2a17; --warn-border:#5a4322;
-    --good:#79c98d; --good-soft:#1c3322;
-    --code-bg:#1b242e; --code-text:#c9d6de; --mark-bg:#4a3d14;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#111820; --surface:#172029; --surface-alt:#1c2630; --text:#dce4ea; --muted:#8fa0ab;
-  --border:#2b3742; --accent:#5fc2bd; --accent-ink:#bfeae6; --accent-soft:#173936;
-  --warn:#e2a465; --warn-soft:#3a2a17; --warn-border:#5a4322;
-  --good:#79c98d; --good-soft:#1c3322;
-  --code-bg:#1b242e; --code-text:#c9d6de; --mark-bg:#4a3d14;
-}
-
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  background:var(--bg); color:var(--text); margin:0;
-  font-family:"IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
-  font-size:15.5px; line-height:1.6;
-}
-h1,h2,h3,h4{font-family:"IBM Plex Sans", sans-serif; text-wrap:balance; color:var(--text); margin:0}
-code, .mono, .src, .num-cell, th, td.mono-col{font-family:"IBM Plex Mono", ui-monospace, monospace}
-
-a{color:var(--accent-ink)}
-
-.shell{display:flex; max-width:1320px; margin:0 auto; align-items:flex-start; padding:0 20px}
-.rail{
-  position:sticky; top:0; align-self:flex-start; width:252px; flex:0 0 252px;
-  height:100dvh; overflow-y:auto; padding:22px 14px 22px 4px; border-right:1px solid var(--border);
-  scrollbar-width:thin;
-}
-.rail-brand{display:flex; align-items:baseline; gap:8px; padding:2px 10px 14px; border-bottom:1px solid var(--border); margin-bottom:12px}
-.rail-brand .mark{font-family:"IBM Plex Mono"; font-size:12px; color:var(--accent-ink); background:var(--accent-soft); padding:2px 6px; border-radius:4px}
-.rail-brand strong{font-size:14px; letter-spacing:.01em}
-
-.search-wrap{padding:0 10px 14px}
-#filter{
-  width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--border);
-  background:var(--surface); color:var(--text); font-size:13.5px; font-family:inherit;
-}
-#filter:focus{outline:2px solid var(--accent); outline-offset:1px}
-.filter-status{font-size:11.5px; color:var(--muted); padding:6px 10px 0; min-height:16px}
-
-.rail nav{display:flex; flex-direction:column; gap:1px}
-.rail-group{font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); padding:14px 10px 4px}
-.rail nav a{
-  display:block; padding:6px 10px; border-radius:6px; color:var(--muted); text-decoration:none; font-size:13px;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-.rail nav a:hover{background:var(--surface-alt); color:var(--text)}
-.rail nav a.active{background:var(--accent-soft); color:var(--accent-ink); font-weight:600}
-.rail nav a .n{font-family:"IBM Plex Mono"; font-size:11px; opacity:.7; margin-right:5px}
-
-main{flex:1 1 auto; min-width:0; padding:36px 28px 90px; max-width:960px}
-
-.hero{padding-bottom:28px; border-bottom:1px solid var(--border); margin-bottom:32px}
-.hero .eyebrow{font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--accent-ink); font-weight:600; margin-bottom:10px}
-.hero h1{font-size:32px; font-weight:700; letter-spacing:-.01em; margin-bottom:10px}
-.hero p{color:var(--muted); max-width:64ch; font-size:15px}
-.hero .stats{display:flex; gap:22px; flex-wrap:wrap; margin-top:18px}
-.hero .stat{display:flex; flex-direction:column; gap:2px}
-.hero .stat b{font-size:20px; font-variant-numeric:tabular-nums; color:var(--text)}
-.hero .stat span{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em}
-.howto{background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-top:18px; font-size:13.5px; color:var(--muted)}
-.howto b{color:var(--text)}
-
-section.mod{margin-bottom:46px; scroll-margin-top:20px}
-.mod-head{display:flex; align-items:baseline; gap:10px; margin-bottom:6px}
-.mod-head .n{font-family:"IBM Plex Mono"; font-size:13px; color:var(--accent-ink); background:var(--accent-soft); padding:2px 7px; border-radius:5px}
-.mod-head h2{font-size:21px; font-weight:700}
-.mod-desc{color:var(--muted); font-size:13.5px; margin:2px 0 16px; max-width:70ch}
-
-table.ref{width:100%; border-collapse:collapse; font-size:13.8px}
-table.ref th{
-  text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
-  border-bottom:1px solid var(--border); padding:0 10px 8px; font-weight:600;
-}
-table.ref td{padding:10px 10px; border-bottom:1px solid var(--border); vertical-align:top}
-table.ref tr:last-child td{border-bottom:none}
-table.ref td.concept{font-weight:650; white-space:nowrap; width:15%}
-table.ref td.usecase{color:var(--muted); width:48%}
-table.ref td.src{width:20%}
-.wrap-tbl{overflow-x:auto}
-table.ref tr.hidden{display:none}
-
-.src{display:flex; flex-wrap:wrap; gap:4px; min-width:0}
-.src .tag{
-  font-size:11px; padding:1px 6px; border-radius:4px; background:var(--code-bg); color:var(--code-text);
-  border:1px solid var(--border); white-space:nowrap;
-}
-
-mark{background:var(--mark-bg); color:inherit; border-radius:2px}
-
-.traps{display:flex; flex-direction:column; gap:0}
-.trap{
-  display:flex; gap:12px; padding:13px 4px 13px 14px; border-left:3px solid var(--warn);
-  background:var(--warn-soft); border-radius:0 8px 8px 0; margin-bottom:8px;
-}
-.trap .t-body{flex:1}
-.trap .t-body b{color:var(--text)}
-.trap .t-body p{margin:3px 0 0; color:var(--muted); font-size:13.6px}
-.trap .src{flex:0 0 auto; align-items:flex-start; padding-top:1px}
-
-.tips-grid{display:grid; grid-template-columns:1fr 1fr; gap:28px}
-@media (max-width:760px){.tips-grid{grid-template-columns:1fr}}
-
-ol.examtips{margin:0; padding-left:0; list-style:none; counter-reset:tip}
-ol.examtips li{
-  counter-increment:tip; display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--border);
-}
-ol.examtips li:last-child{border-bottom:none}
-ol.examtips li::before{
-  content:counter(tip); font-family:"IBM Plex Mono"; font-size:12px; color:var(--accent-ink);
-  background:var(--accent-soft); width:22px; height:22px; border-radius:50%; display:flex; align-items:center;
-  justify-content:center; flex:0 0 auto; margin-top:1px;
-}
-ol.examtips li span{font-size:14px}
-ol.examtips li b{color:var(--text)}
-
-.kw-table td:first-child{color:var(--text); font-size:13.4px}
-.kw-table td:last-child{font-weight:600; color:var(--accent-ink); font-size:13.4px}
-
-details.gloss{margin-top:8px; border:1px solid var(--border); border-radius:10px; background:var(--surface); overflow:hidden}
-details.gloss summary{
-  cursor:pointer; padding:14px 16px; font-weight:650; list-style:none; display:flex; align-items:center; gap:8px;
-}
-details.gloss summary::-webkit-details-marker{display:none}
-details.gloss summary::before{content:"▸"; color:var(--accent-ink); transition:transform .15s}
-details.gloss[open] summary::before{transform:rotate(90deg)}
-details.gloss .gloss-body{padding:0 16px 16px}
-.gloss-grid{columns:2; column-gap:24px}
-@media (max-width:700px){.gloss-grid{columns:1}}
-.gloss-item{break-inside:avoid; padding:6px 0; border-bottom:1px dashed var(--border); font-size:13px}
-.gloss-item b{font-family:"IBM Plex Mono"; color:var(--accent-ink); font-size:12.5px}
-.gloss-item span{color:var(--muted)}
-
-footer.page-foot{color:var(--muted); font-size:12.5px; padding-top:30px; border-top:1px solid var(--border); margin-top:50px}
-
-.scroll-bottom-btn{
-  position:fixed; right:18px; bottom:18px; z-index:20; width:36px; height:36px; border-radius:50%;
-  border:1px solid var(--border); background:var(--surface); color:var(--accent-ink);
-  display:flex; align-items:center; justify-content:center; cursor:pointer;
-  box-shadow:0 2px 8px rgba(0,0,0,.12); font-size:15px; line-height:1;
-  opacity:0; transform:translateY(4px); pointer-events:none;
-  transition:opacity .15s ease, transform .15s ease, background .15s ease;
-}
-.scroll-bottom-btn:hover{background:var(--accent-soft)}
-.scroll-bottom-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-.scroll-bottom-btn.visible{opacity:1; transform:translateY(0); pointer-events:auto}
-@media (max-width:880px){ .scroll-bottom-btn{right:14px; bottom:14px} }
-
-.rail-toggle{display:none}
-@media (max-width:880px){
-  .shell{flex-direction:column; align-items:stretch; padding:0}
-  .rail{
-    position:sticky; top:0; z-index:5; width:100%; flex:1 1 auto; height:auto; max-height:none;
-    border-right:none; border-bottom:1px solid var(--border); background:var(--bg); padding:12px 16px;
-  }
-  .rail-brand{display:none}
-  .rail nav{display:none}
-  .rail.open nav{display:flex; max-height:60vh; overflow-y:auto; margin-top:8px}
-  .rail-toggle{
-    display:flex; justify-content:space-between; align-items:center; width:100%; background:none; border:none;
-    color:var(--text); font-family:inherit; font-size:14px; font-weight:600; padding:4px 0; cursor:pointer;
-  }
-  .search-wrap{padding:8px 0 0}
-  main{padding:24px 16px 60px}
-  .hero h1{font-size:26px}
-  .tips-grid{gap:18px}
-
-  /* Reference tables become stacked cards instead of a squeezed, horizontally
-     scrolling grid — the 3-column layout has no room on a phone screen. */
-  .wrap-tbl{overflow-x:visible}
-  table.ref{border:1px solid var(--border); border-radius:10px; overflow:hidden}
-  table.ref thead{display:none}
-  table.ref, table.ref tbody, table.ref tr, table.ref td{display:block; width:auto}
-  table.ref tr{padding:12px 14px; border-bottom:1px solid var(--border)}
-  table.ref tr:last-child{border-bottom:none}
-  table.ref td{padding:0; border-bottom:none; white-space:normal !important}
-  table.ref td + td{margin-top:8px}
-  table.ref td.concept, table.ref td.usecase, table.ref td.src{width:auto}
-  table.ref td.concept{font-size:15px}
-  table.ref td.usecase{font-size:13.8px}
-  table.ref td.src{display:flex; flex-wrap:wrap; gap:4px; font-size:13.8px}
-  table.ref:not(.kw-table) td::before{
-    display:block; font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:3px;
-  }
-  table.ref:not(.kw-table) td:nth-of-type(2)::before{content:"Là gì / Use case"}
-  table.ref:not(.kw-table) td:nth-of-type(3)::before{content:"Nguồn"}
-  .kw-table tr{padding:10px 14px}
-  .kw-table td + td{margin-top:4px}
-
-  .trap{flex-direction:column; gap:8px}
-  .trap .src{padding-top:0}
-}
-
-@media print{
-  :root{
-    --bg:#ffffff; --surface:#ffffff; --surface-alt:#f2f3f1; --text:#182029; --muted:#5c6670;
-    --border:#c9cfca; --accent:#1f6f78; --accent-ink:#0f4a51; --accent-soft:#e4f1f1;
-    --warn:#a15a1f; --warn-soft:#f7ecdf; --warn-border:#e3c49a;
-    --good:#3c7a4e; --good-soft:#e9f3ea;
-    --code-bg:#eef1f5; --code-text:#2c3b45; --mark-bg:#fff1b8;
-  }
-  @page{ size:A4 landscape; margin:14mm 12mm; }
-  html{scroll-behavior:auto}
-  body{font-size:11.5px}
-  .rail{display:none}
-  .shell{display:block; max-width:none; padding:0}
-  main{max-width:none; padding:0}
-  section.mod, .trap, table.ref tr{break-inside:avoid}
-  .mod-head{break-after:avoid}
-  a{color:var(--text); text-decoration:none}
-  .howto{break-inside:avoid}
-  details.gloss .gloss-body{display:block !important}
-  details.gloss summary::before{content:"▾"}
-  .tips-grid{grid-template-columns:1fr 1fr}
-  .scroll-bottom-btn{display:none}
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/reference.css">
+<script src="../shared/theme.js"></script>
 </head>
 
 <body>
 <div class="shell">
   <aside class="rail" id="rail">
     <button class="rail-toggle" id="railToggle" aria-expanded="false">
-      <span>☰ Mục lục &amp; tìm kiếm</span><span aria-hidden="true">▾</span>
+      <span>Mục lục &amp; tìm kiếm</span><span class="icon icon-chevron" aria-hidden="true"></span>
     </button>
     <div class="rail-brand"><span class="mark">CCAR-F</span><strong>Bản đồ ôn tập</strong></div>
     <div class="search-wrap">
@@ -900,7 +659,7 @@ footer.page-foot{color:var(--muted); font-size:12.5px; padding-top:30px; border-
 
       <div class="tips-grid">
         <div>
-          <h3 style="font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:10px">Con số &amp; tham số hay hỏi thẳng</h3>
+          <h3 class="ref-subhead">Con số &amp; tham số hay hỏi thẳng</h3>
           <div class="wrap-tbl"><table class="ref kw-table">
             <tbody>
               <tr><td>50% / 24 giờ</td><td>Giảm giá Message Batches (input và output) / trần xử lý, quá hạn expire</td></tr>
@@ -950,7 +709,7 @@ footer.page-foot{color:var(--muted); font-size:12.5px; padding-top:30px; border-
         </div>
 
         <div>
-          <h3 style="font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:10px">Từ khóa trong đề → hướng đáp án</h3>
+          <h3 class="ref-subhead">Từ khóa trong đề → hướng đáp án</h3>
           <div class="wrap-tbl"><table class="ref kw-table">
             <tbody>
               <tr><td>"only while editing", chỉ khi chạm file X</td><td>Rule có <code>paths</code></td></tr>
@@ -1015,7 +774,7 @@ footer.page-foot{color:var(--muted); font-size:12.5px; padding-top:30px; border-
         </div>
       </div>
 
-      <h3 style="font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:34px 0 10px">Cách đọc đề — theo đúng thứ tự nên làm</h3>
+      <h3 class="ref-subhead ref-subhead-spaced">Cách đọc đề — theo đúng thứ tự nên làm</h3>
       <ol class="examtips">
         <li><span><b>Bắt buộc hay khuyến nghị?</b> "Guarantee", "never" → hook, permission, schema, <code>tool_choice</code>; khuyến nghị → CLAUDE.md, rule, prompt.</span></li>
         <li><span><b>Loại "viết mạnh hơn".</b> IMPORTANT, CRITICAL, MUST không thay ví dụ, tiêu chí hay cơ chế code; đọc chữ "already".</span></li>
@@ -1152,7 +911,7 @@ footer.page-foot{color:var(--muted); font-size:12.5px; padding-top:30px; border-
   </main>
 </div>
 
-<button type="button" class="scroll-bottom-btn" id="scrollBottomBtn" aria-label="Xuống cuối trang" title="Xuống cuối trang">↓</button>
+<button type="button" class="scroll-bottom-btn" id="scrollBottomBtn" aria-label="Xuống cuối trang" title="Xuống cuối trang"><span class="icon icon-arrow-down" aria-hidden="true"></span></button>
 
 <script>
 (function(){
