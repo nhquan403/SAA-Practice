@@ -47,7 +47,7 @@
 
   // Paper confetti in the course colors, drawn on a canvas that removes itself.
   function confetti(amount, originY) {
-    if (reduceMotion.matches) return
+    if (reduceMotion.matches || document.documentElement.dataset.design === 'simple') return
     const canvas = el('canvas', 'confetti')
     const ratio = Math.min(devicePixelRatio || 1, 2)
     canvas.width = innerWidth * ratio

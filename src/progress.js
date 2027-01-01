@@ -11,6 +11,17 @@ export function answeredCount(course, quizId) {
   }
 }
 
+// Each course with its quizzes (and how far each one is) and its reference tab.
+export function shelvesOf(courses) {
+  return courses.map((course) => ({
+    course,
+    quizzes: course.tabs
+      .filter((t) => t.id !== 'ref')
+      .map((t) => ({ ...t, course, key: `${course.id}:${t.id}`, done: answeredCount(course, t.id) })),
+    reference: course.tabs.find((t) => t.id === 'ref'),
+  }))
+}
+
 export function readLastQuiz() {
   try {
     return localStorage.getItem(LAST_KEY)

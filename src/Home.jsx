@@ -1,8 +1,8 @@
 import { useEffect, useReducer } from 'react'
 import Art from './Art.jsx'
-import { answeredCount } from './progress.js'
+import { shelvesOf } from './progress.js'
 
-export default function Home({ courses, morphId, lastKey, themeButton, onOpen }) {
+export default function Home({ courses, morphId, lastKey, actions, onOpen }) {
   // Quiz pages save from inside their frames; refresh the rings when they do.
   const [, refresh] = useReducer((n) => n + 1, 0)
   useEffect(() => {
@@ -10,14 +10,8 @@ export default function Home({ courses, morphId, lastKey, themeButton, onOpen })
     return () => window.removeEventListener('storage', refresh)
   }, [])
 
-  const shelves = courses.map((course) => ({
-    course,
-    quizzes: course.tabs
-      .filter((t) => t.id !== 'ref')
-      .map((t) => ({ ...t, key: `${course.id}:${t.id}`, done: answeredCount(course, t.id) })),
-    reference: course.tabs.find((t) => t.id === 'ref'),
-  }))
-  const allQuizzes = shelves.flatMap((s) => s.quizzes.map((q) => ({ ...q, course: s.course })))
+  const shelves = shelvesOf(courses)
+  const allQuizzes = shelves.flatMap((s) => s.quizzes)
   const answered = allQuizzes.reduce((sum, q) => sum + q.done, 0)
   const total = allQuizzes.reduce((sum, q) => sum + q.course.questions, 0)
   const last = allQuizzes.find((q) => q.key === lastKey && q.done > 0)
@@ -27,7 +21,7 @@ export default function Home({ courses, morphId, lastKey, themeButton, onOpen })
       <header className="home-head">
         <h1>Hôm nay ôn gì?</h1>
         <div className="home-side">
-          {themeButton}
+          {actions}
           <p>
             <strong>{answered.toLocaleString('vi-VN')}</strong> / {total.toLocaleString('vi-VN')} câu đã làm
           </p>
@@ -39,7 +33,7 @@ export default function Home({ courses, morphId, lastKey, themeButton, onOpen })
               onClick={() => onOpen(last.key)}
             >
               <span>
-                Làm tiếp {last.course.label}, {last.label}
+                {last.done < last.course.questions ? 'Làm tiếp' : 'Xem lại'} {last.course.label}, {last.label}
                 <small>
                   {last.done}/{last.course.questions} câu
                 </small>

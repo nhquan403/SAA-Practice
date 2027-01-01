@@ -3,6 +3,8 @@
    Layout: a field of course color at the top carries the progress bar and a
    huge question number; the white question sheet overlaps it; a floating dock
    holds the actions. quiz-ui.js adds `focus-view` (one question at a time). */
+@import url('simple.css');
+
 *,
 *::before,
 *::after {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import Home from './Home.jsx'
+import SimpleHome from './SimpleHome.jsx'
 import { readLastQuiz, rememberLastQuiz } from './progress.js'
 import { COURSES } from './courses.js'
 
@@ -14,6 +15,17 @@ const TAB_STATE_KEY = 'practice-app-tabs'
 // public/shared/theme.js reads this key in the shell and in every page; writing
 // it from here reaches the already-open frames through the storage event.
 const THEME_KEY = 'claude-dev-theme'
+
+// Same route for the choice between the two looks.
+const DESIGN_KEY = 'practice-design'
+
+function readSavedDesign() {
+  try {
+    return localStorage.getItem(DESIGN_KEY) === 'simple' ? 'simple' : 'vivid'
+  } catch {
+    return 'vivid'
+  }
+}
 
 function readSavedTheme() {
   try {
@@ -61,6 +73,7 @@ export default function App() {
   const [ready, setReady] = useState(() => new Set())
 
   const [theme, setTheme] = useState(readSavedTheme)
+  const [design, setDesign] = useState(readSavedDesign)
 
   const course = COURSES.find((c) => c.id === courseId)
   const activeKey = activeByCourse[courseId]
@@ -75,6 +88,15 @@ export default function App() {
     }
   }
 
+  function pickDesign(next) {
+    setDesign(next)
+    try {
+      localStorage.setItem(DESIGN_KEY, next)
+    } catch {
+      // Storage blocked: the open frames keep their current look.
+    }
+  }
+
   useEffect(() => {
     document.title = atHome ? 'Ôn thi' : course.title
   }, [course, atHome])
@@ -83,10 +105,12 @@ export default function App() {
   // page background at home.
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    document.documentElement.dataset.design = design
+    const page = theme === 'light' ? '#ffffff' : '#121018'
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', atHome ? (theme === 'light' ? '#ffffff' : '#121018') : course.color)
-  }, [theme, atHome, course])
+      ?.setAttribute('content', atHome || design === 'simple' ? page : course.color)
+  }, [theme, design, atHome, course])
 
   useEffect(() => {
     try {
@@ -112,7 +136,7 @@ export default function App() {
   // view-transition-name). Browsers without the API just switch.
   function morph(update) {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!document.startViewTransition || calm) update()
+    if (!document.startViewTransition || calm || design === 'simple') update()
     else document.startViewTransition(() => flushSync(update))
   }
 
@@ -145,14 +169,42 @@ export default function App() {
     </button>
   )
 
+  const designSwitch = (
+    <div className="design-switch" role="group" aria-label="Giao diện">
+      {[
+        ['vivid', 'Bản A'],
+        ['simple', 'Bản B'],
+      ].map(([id, label]) => (
+        <button key={id} type="button" aria-pressed={design === id} onClick={() => pickDesign(id)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+  const actions = (
+    <>
+      {designSwitch}
+      {themeButton}
+    </>
+  )
+
   return (
     <div className="app">
-      {atHome && (
+      {atHome && design === 'simple' && (
+        <SimpleHome
+          courses={COURSES}
+          startId={courseId}
+          lastKey={readLastQuiz()}
+          actions={actions}
+          onOpen={openFromHome}
+        />
+      )}
+      {atHome && design === 'vivid' && (
         <Home
           courses={COURSES}
           morphId={courseId}
           lastKey={readLastQuiz()}
-          themeButton={themeButton}
+          actions={actions}
           onOpen={openFromHome}
         />
       )}
@@ -198,7 +250,7 @@ export default function App() {
             ))}
           </select>
 
-          {themeButton}
+          {actions}
         </header>
 
         {/*

@@ -1,0 +1,581 @@
+/* The plain look of the quiz and reference pages (data-design='simple'), laid
+   over quiz.css and reference.css: a white page, one reading column, ordinary
+   text sizes, and the course color only where something is active. */
+:root[data-design='simple'] {
+  --font-display: var(--font);
+  --radius: 20px;
+  --sheet: #ffffff;
+  --track: #ebe8f0;
+
+  /* ── Quiz ── */
+  &[data-theme] body {
+    background: var(--sheet);
+  }
+
+  body::before {
+    display: none;
+  }
+
+  #score-stats-container {
+    background: var(--sheet);
+    color: var(--text-primary);
+  }
+
+  .segments {
+    gap: 0;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .segments i,
+  .segments .is-here {
+    height: 8px;
+    border-radius: 0;
+    background: var(--track);
+  }
+
+  .segments .is-here {
+    background: var(--text-primary);
+  }
+
+  .segments [data-state='answered'] {
+    background: var(--course);
+  }
+
+  .segments [data-state='correct'] {
+    background: var(--success-vivid);
+  }
+
+  .segments [data-state='wrong'] {
+    background: var(--danger-vivid);
+  }
+
+  .qnav-open-btn {
+    background: var(--bg-input);
+    color: var(--text-primary);
+  }
+
+  #quiz-meta-container {
+    color: var(--text-primary);
+  }
+
+  #quiz-title,
+  .about-toggle {
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .question-headline {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .question-headline strong {
+    font-weight: 700;
+  }
+
+  .question-headline span {
+    color: var(--text-muted);
+    font-size: 0.7em;
+    font-weight: 500;
+  }
+
+  body:not(.focus-view) #quiz-title {
+    color: var(--text-primary);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  #quiz-description {
+    background: var(--bg-input);
+  }
+
+  #mode-toggle-container {
+    background: var(--bg-input);
+  }
+
+  .mode-btn {
+    min-height: 40px;
+    padding: 0 14px;
+    color: var(--text-primary);
+    font-size: 14px;
+  }
+
+  .mode-btn:hover {
+    background: var(--border);
+  }
+
+  .mode-btn-active,
+  .mode-btn-active:hover {
+    background: var(--course);
+    color: var(--ink);
+  }
+
+  .single-question-container {
+    gap: 16px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  body:not(.focus-view) .single-question-container {
+    padding-bottom: 32px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .question-text {
+    font-size: 17px;
+    font-weight: 400;
+  }
+
+  body:not(.focus-view) .question-number {
+    font-size: 17px;
+  }
+
+  .multi-answer-hint {
+    background: var(--course-tint);
+    color: var(--accent-light);
+  }
+
+  .question-lable {
+    border-radius: 14px;
+    background: var(--bg-card);
+    box-shadow: inset 0 0 0 2px var(--border);
+  }
+
+  .question-lable label {
+    min-height: 56px;
+    padding: 15px 16px 15px 58px;
+    font-size: 15px;
+  }
+
+  .question-lable::before,
+  .question-lable input {
+    top: 12px;
+    left: 14px;
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .question-lable::before,
+  .question-lable:has([type='checkbox'])::before {
+    border-radius: 9px;
+    background: var(--bg-input);
+    color: var(--text-secondary);
+  }
+
+  .question-lable:hover {
+    transform: none;
+  }
+
+  .question-lable:has(:checked) {
+    background: var(--course-tint);
+    box-shadow: inset 0 0 0 2px var(--course);
+  }
+
+  .question-lable:has(:checked)::before {
+    background: var(--course);
+    color: var(--ink);
+    transform: none;
+  }
+
+  .question-lable.correct-answer {
+    background: var(--success-bg);
+    box-shadow: inset 0 0 0 2px var(--success-border);
+  }
+
+  .question-lable.incorrect-answer {
+    background: var(--danger-bg);
+    box-shadow: inset 0 0 0 2px var(--danger-border);
+  }
+
+  .question-lable.correct-answer::before {
+    background: var(--success-vivid);
+    color: var(--ink);
+  }
+
+  .question-lable.incorrect-answer::before {
+    background: var(--danger-vivid);
+    color: var(--ink);
+  }
+
+  .question-lable.correct-answer::after,
+  .question-lable.incorrect-answer::after {
+    top: 5px;
+    left: 36px;
+    width: 18px;
+    height: 18px;
+    background-size: 11px;
+  }
+
+  .option-vi-btn {
+    margin-top: 6px;
+  }
+
+  .question-text-vi {
+    padding: 14px 18px;
+    font-size: 16px;
+  }
+
+  .option-vi {
+    padding-left: 58px;
+  }
+
+  /* The bar at the bottom: a page-wide strip, tinted by the result. */
+  &[data-theme] .dock:not([data-result='correct'], [data-result='wrong']) {
+    background: var(--sheet);
+  }
+
+  .dock {
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    padding: 12px max(24px, calc((100% - 760px) / 2)) calc(12px + env(safe-area-inset-bottom));
+    border-top: 2px solid var(--border);
+    border-radius: 0;
+    color: var(--text-primary);
+    box-shadow: none;
+    transform: none;
+    animation: none;
+  }
+
+  .dock[data-result='correct'] {
+    border-color: transparent;
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .dock[data-result='wrong'] {
+    border-color: transparent;
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .dock button {
+    min-height: 48px;
+    border-radius: 14px;
+    font-size: 15px;
+  }
+
+  .dock .dock-step {
+    width: 48px;
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--border);
+  }
+
+  .dock-step:hover:not(:disabled) {
+    background: var(--bg-input);
+  }
+
+  .dock:is([data-result='correct'], [data-result='wrong']) .dock-step {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 35%, transparent);
+  }
+
+  .dock-status strong {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .dock-primary {
+    min-width: 168px;
+    background: var(--course);
+    color: var(--ink);
+  }
+
+  .dock-primary:disabled {
+    background: var(--bg-input);
+    color: var(--text-muted);
+  }
+
+  .dock[data-result='correct'] .dock-primary {
+    background: var(--success-vivid);
+    color: var(--ink);
+  }
+
+  .dock[data-result='wrong'] .dock-primary {
+    background: var(--danger-vivid);
+    color: var(--ink);
+  }
+
+  /* Opening a question slides and bounces in the vivid look; here it just shows. */
+  body.focus-view .single-question-container,
+  .question-lable {
+    animation: none !important;
+  }
+
+  /* ── Panels ── */
+  .qnav-head h2,
+  .explanation-lang {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .qnav {
+    border: 2px solid var(--border);
+  }
+
+  #exam-results {
+    padding: 28px 32px;
+    background: var(--course-tint);
+    color: var(--text-primary);
+  }
+
+  #exam-results .exam-wrong-list > span {
+    color: var(--text-primary) !important;
+  }
+
+  .exam-results-score {
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .exam-results-stats {
+    font-size: 16px;
+  }
+
+  .knowledge-toggle {
+    min-height: 60px;
+    padding: 12px 20px;
+    border-radius: 14px;
+    background: var(--bg-input);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .knowledge-toggle:hover {
+    background: var(--course-tint);
+    color: var(--text-primary);
+  }
+
+  .knowledge-content {
+    padding: 20px 4px;
+  }
+
+  .knowledge-content h3 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  /* ── Reference page ── */
+  .rail {
+    box-shadow: none;
+  }
+
+  .rail-brand {
+    font-size: 16px;
+  }
+
+  #filter {
+    border-radius: 14px;
+  }
+
+  .hero {
+    min-height: 0;
+    color: var(--text-primary);
+  }
+
+  .hero p,
+  .hero .eyebrow {
+    color: var(--text-secondary);
+  }
+
+  .hero h1 {
+    max-width: none;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .hero .stats {
+    gap: 8px 28px;
+    margin: 16px 0;
+  }
+
+  .hero .stat b {
+    font-size: 20px;
+  }
+
+  .howto {
+    background: var(--course-tint);
+    color: var(--text-primary);
+  }
+
+  section.mod {
+    margin-bottom: 48px;
+  }
+
+  .mod-head .n,
+  .mod-head h2 {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .wrap-tbl {
+    box-shadow: inset 0 0 0 2px var(--border);
+  }
+}
+
+:root[data-design='simple'][data-theme='dark'] {
+  --sheet: var(--bg-primary);
+  --track: var(--border);
+  --bg-input: #221d2d;
+}
+
+@media (min-width: 761px) and (min-height: 501px) {
+  :root[data-design='simple'] {
+    --page: 824px;
+
+    /* One column on every width, read top to bottom. */
+    body.focus-view .single-question-container {
+      display: none;
+      grid-template: none / minmax(0, 1fr);
+      min-height: 0;
+      padding: 0;
+    }
+
+    body.focus-view .single-question-container.is-current {
+      display: grid;
+    }
+
+    body.focus-view .single-question-container > * {
+      grid-area: auto;
+    }
+
+    #mode-toggle-container {
+      top: calc(var(--bar-height) + 38px);
+    }
+
+    body.focus-view .question-header {
+      margin-bottom: -8px;
+    }
+  }
+}
+
+@media (max-width: 760px), (max-height: 500px) {
+  :root[data-design='simple'] {
+    body.focus-view .single-question-container {
+      padding: 16px;
+    }
+
+    .question-text {
+      font-size: 15px;
+    }
+
+    .question-lable label {
+      min-height: 46px;
+      padding: 12px 12px 12px 48px;
+      font-size: 14px;
+    }
+
+    .question-lable::before,
+    .question-lable input {
+      top: 9px;
+      left: 10px;
+      width: 28px;
+      height: 28px;
+      font-size: 13px;
+    }
+
+    .question-lable.correct-answer::after,
+    .question-lable.incorrect-answer::after {
+      top: 3px;
+      left: 28px;
+      width: 16px;
+      height: 16px;
+    }
+
+    .question-text-vi,
+    .option-vi {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    body.focus-view .segments {
+      height: 4px;
+      border-radius: 0;
+    }
+
+    .segments i,
+    .segments .is-here {
+      height: 4px;
+    }
+
+    .question-headline,
+    body:not(.focus-view) #quiz-title {
+      font-size: 20px;
+    }
+
+    .dock {
+      padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+    }
+
+    .dock button {
+      min-height: 44px;
+      font-size: 14px;
+    }
+
+    .dock .dock-step {
+      width: 40px;
+      box-shadow: none;
+    }
+
+    .dock-translate[aria-pressed='true'] {
+      background: var(--course-tint);
+      color: var(--accent-light);
+    }
+
+    .dock .dock-place {
+      background: var(--bg-input);
+    }
+
+    .dock:is([data-result='correct'], [data-result='wrong']) .dock-place {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
+    .dock-status strong {
+      font-size: 14px;
+    }
+
+    .dock-primary {
+      min-width: 104px;
+      padding: 0 14px;
+    }
+
+    #exam-results {
+      padding: 20px 16px;
+    }
+
+    .exam-results-score {
+      font-size: 44px;
+    }
+
+    .hero h1 {
+      font-size: 24px;
+    }
+
+    .mod-head .n,
+    .mod-head h2 {
+      font-size: 19px;
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  :root[data-design='simple'] .dock-primary {
+    min-width: 0;
+    padding: 0 12px;
+  }
+}

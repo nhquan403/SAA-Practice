@@ -16,14 +16,22 @@
   const apply = (value) => {
     document.documentElement.dataset.theme = value === 'dark' ? 'dark' : 'light'
   }
+  // Which of the two looks the pages wear: 'simple', or the vivid default.
+  const DESIGN_KEY = 'practice-design'
+  const applyDesign = (value) => {
+    document.documentElement.dataset.design = value === 'simple' ? 'simple' : 'vivid'
+  }
   apply(null)
+  applyDesign(null)
   try {
     apply(localStorage.getItem(KEY))
+    applyDesign(localStorage.getItem(DESIGN_KEY))
   } catch {
     // Storage blocked: stay on the light default.
   }
   // The shell writes the key; open pages in its frames hear about it here.
   window.addEventListener('storage', (e) => {
     if (e.key === KEY) apply(e.newValue)
+    if (e.key === DESIGN_KEY) applyDesign(e.newValue)
   })
 })()

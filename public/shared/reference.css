@@ -1,5 +1,7 @@
 /* Styles for every reference ("Tài liệu") page. Colors come from tokens.css;
    the short names below are the ones the pages' own markup uses. */
+@import url('simple.css');
+
 :root {
   --bg: var(--bg-primary);
   --surface: var(--bg-card);
