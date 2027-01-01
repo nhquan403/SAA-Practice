@@ -95,12 +95,11 @@
   animation: sheet-in 0.45s var(--glide);
 }
 
-.study {
+.after {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   margin-top: 48px;
-  scroll-margin-top: calc(var(--header-height) + 20px);
 }
 
 .source {
@@ -155,7 +154,7 @@
     gap: 12px;
   }
 
-  .study {
+  .after {
     margin: 32px 12px 0;
     gap: 10px;
   }

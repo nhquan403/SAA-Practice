@@ -6,28 +6,19 @@ import type { QuizMeta } from '../content/schema.ts'
 // Addresses live in the URL hash, which needs no server support on GitHub Pages:
 //   #/                     home
 //   #/saa/quiz-1           a quiz
-//   #/saa/quiz-1/q12       the same, opened at question Q12
-//   #/saa/reference        an exam's reference
 
 export type Route =
   | { page: 'home' }
-  | { page: 'quiz'; exam: Exam; quiz: QuizMeta; question: number | undefined }
-  | { page: 'reference'; exam: Exam }
+  | { page: 'quiz'; exam: Exam; quiz: QuizMeta }
 
 export const homeHref = '#/'
-export const referenceHref = (examId: string) => `#/${examId}/reference`
-export const quizHref = (examId: string, quizId: string, question?: number) =>
-  `#/${examId}/${quizId}${question === undefined ? '' : `/q${question}`}`
+export const quizHref = (examId: string, quizId: string) => `#/${examId}/${quizId}`
 
 export function parseRoute(hash: string): Route {
-  const [examId = '', pageId = '', questionId] = hash.replace(/^#\/?/, '').split('/')
+  const [examId = '', quizId = ''] = hash.replace(/^#\/?/, '').split('/')
   const exam = findExam(examId)
-  if (!exam) return { page: 'home' }
-  if (pageId === 'reference' && exam.hasReference) return { page: 'reference', exam }
-  const quiz = findQuiz(exam, pageId)
-  if (!quiz) return { page: 'home' }
-  const question = Number(questionId?.match(/^q(\d+)$/)?.[1])
-  return { page: 'quiz', exam, quiz, question: question || undefined }
+  const quiz = exam && findQuiz(exam, quizId)
+  return exam && quiz ? { page: 'quiz', exam, quiz } : { page: 'home' }
 }
 
 /** Names an element so that it turns into the one with the same name on the next page. */
@@ -61,10 +52,4 @@ export function useRoute(): Route {
 
 export function navigate(href: string): void {
   window.location.hash = href
-}
-
-/** Changes the address without adding a step to the back button. */
-export function replaceAddress(href: string): void {
-  history.replaceState(history.state, '', href)
-  window.dispatchEvent(new HashChangeEvent('hashchange'))
 }

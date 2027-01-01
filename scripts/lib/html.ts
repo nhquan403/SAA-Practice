@@ -9,8 +9,6 @@ const OPTIONS: sanitizeHtml.IOptions = {
     'div', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
   ],
   allowedAttributes: { a: ['href', 'target', 'rel'], img: ['src', 'alt', 'loading'] },
-  // The few class names the app styles inside fragments (src/ui/Html.module.css).
-  allowedClasses: { span: ['ref'], li: ['key'], div: ['table-scroll'] },
   allowedSchemes: ['https', 'http', 'mailto'],
   transformTags: {
     a: sanitizeHtml.simpleTransform('a', { target: '_blank', rel: 'noopener noreferrer' }),

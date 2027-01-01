@@ -25,11 +25,13 @@ function stepLabel(step: NextStep, needed: number): string {
     case 'next':
       return 'Câu tiếp'
     case 'firstBlank':
-      return 'Tới câu còn trống'
+      return 'Tới câu chưa làm'
     case 'submit':
       return 'Nộp bài thi'
-    case 'study':
-      return 'Ôn kiến thức'
+    case 'results':
+      return 'Xem kết quả'
+    case 'home':
+      return 'Chọn đề khác'
   }
 }
 

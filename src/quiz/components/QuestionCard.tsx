@@ -8,7 +8,7 @@ interface Props {
   id: string
   session: Session
   question: Question
-  /** Permanent number (Q12), the one the notes and history refer to. */
+  /** Permanent number (Q12), the one the exam history refers to. */
   number: number
   /** Place in this sitting, shown when several questions are on the page. */
   position: number | undefined

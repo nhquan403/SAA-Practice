@@ -36,11 +36,13 @@ describe('practice', () => {
     expect(nextStep(ordered)).toEqual({ type: 'check', enabled: false })
   })
 
-  it('offers the next question, then the study notes, once graded', () => {
+  it('offers the next question once graded, and another quiz at the end', () => {
     const s = run(ordered, pick(single, 1), { type: 'check', id: 'a' })
     expect(nextStep(s)).toEqual({ type: 'next', id: 'b' })
     const end = run(s, { type: 'goTo', id: 'b' }, pick(multi, 0), { type: 'check', id: 'b' })
-    expect(nextStep(end)).toEqual({ type: 'study' })
+    expect(nextStep(end)).toEqual({ type: 'home' })
+    const skipped = run(ordered, { type: 'goTo', id: 'b' }, pick(multi, 0), { type: 'check', id: 'b' })
+    expect(nextStep(skipped)).toEqual({ type: 'firstBlank', id: 'a' })
   })
 })
 
@@ -62,6 +64,7 @@ describe('exam', () => {
     const done = run(exam, pick(single, 1), pick(multi, 0), { type: 'submit' })
     expect([resultOf(done, single), resultOf(done, multi)]).toEqual(['correct', 'wrong'])
     expect(tally(done, quiz)).toEqual({ answered: 2, correct: 1, wrong: [2] })
+    expect(nextStep(run(done, { type: 'goTo', id: 'b' }))).toEqual({ type: 'results' })
     expect(run(done, pick(single, 0))).toBe(done)
   })
 })

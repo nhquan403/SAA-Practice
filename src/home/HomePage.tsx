@@ -1,5 +1,5 @@
 import { type CSSProperties, useState } from 'react'
-import { examTransition, quizHref, referenceHref } from '../app/router.ts'
+import { examTransition, quizHref } from '../app/router.ts'
 import { type Exam, exams } from '../content/catalog.ts'
 import type { QuizMeta } from '../content/schema.ts'
 import { useKeptScroll } from '../lib/useKeptScroll.ts'
@@ -104,14 +104,6 @@ function Poster({ exam, entries, position }: { exam: Exam; entries: QuizEntry[];
             </a>
           </li>
         ))}
-        {exam.hasReference && (
-          <li>
-            <a className={styles.reference} href={referenceHref(exam.id)} aria-label={`Tài liệu ${exam.label}`}>
-              <Icon name="book" />
-              <span>Tài liệu</span>
-            </a>
-          </li>
-        )}
       </ul>
     </section>
   )

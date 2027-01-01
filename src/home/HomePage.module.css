@@ -201,22 +201,7 @@
   font-weight: 700;
 }
 
-.reference {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 54px;
-  padding: 0 22px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 600;
-  text-decoration: none;
-  transition: transform var(--spring);
-}
-
-.ring:hover,
-.reference:hover {
+.ring:hover {
   transform: translateY(-5px);
 }
 
@@ -228,16 +213,6 @@
 @container (max-width: 780px) {
   .poster img {
     height: calc(100% - 96px);
-  }
-
-  .reference {
-    justify-content: center;
-    width: 54px;
-    padding: 0;
-  }
-
-  .reference span {
-    display: none;
   }
 }
 
@@ -327,9 +302,9 @@
     height: calc(100% - 112px);
   }
 
-  /* Sized so that seven fit in a row. */
+  /* Sized so that six fit in a row. */
   .poster ul {
-    --ring: clamp(32px, calc((100cqi - 24px) / 7), 46px);
+    --ring: clamp(32px, calc((100cqi - 20px) / 6), 48px);
     gap: 4px;
   }
 
@@ -340,12 +315,5 @@
 
   .ring span {
     font-size: 16px;
-  }
-
-  .reference {
-    justify-content: center;
-    width: var(--ring);
-    height: var(--ring);
-    padding: 0;
   }
 }

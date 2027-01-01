@@ -7,9 +7,7 @@ content/
 └── saa/                     một kỳ thi; tên thư mục là id, dùng trong địa chỉ trang
     ├── exam.json            tên, màu, điểm đạt, danh sách đề
     ├── cover.svg            hình minh hoạ (không bắt buộc)
-    ├── quizzes/quiz-1.json  câu hỏi của từng đề
-    ├── notes/quiz-1.json    kiến thức cần nhớ của từng đề (không bắt buộc)
-    └── reference.json       tài liệu ôn tập của cả kỳ thi (không bắt buộc)
+    └── quizzes/quiz-1.json  câu hỏi của từng đề
 ```
 
 Cấu trúc đầy đủ của từng file nằm trong `src/content/schema.ts`.
@@ -74,5 +72,5 @@ Lệnh này kiểm tra kiểu, lint, test và toàn bộ nội dung: thiếu fil
 
 ## Khi sửa đề đã có người làm
 
-- Số câu cố định (Q1, Q2…) là vị trí trong file. Tài liệu và lịch sử thi dùng số này, nên hãy thêm câu vào cuối, đừng đổi thứ tự.
+- Số câu cố định (Q1, Q2…) là vị trí trong file. Lịch sử thi dùng số này, nên hãy thêm câu vào cuối, đừng đổi thứ tự.
 - Thêm, bớt câu hoặc đổi số đáp án sẽ làm bài đang làm dở của đề đó bắt đầu lại. Sửa chữ thì không ảnh hưởng.

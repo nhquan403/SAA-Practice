@@ -6,7 +6,8 @@ export type NextStep =
   | { type: 'next'; id: string }
   | { type: 'firstBlank'; id: string }
   | { type: 'submit' }
-  | { type: 'study' }
+  | { type: 'results' }
+  | { type: 'home' }
 
 export function nextStep(session: Session): NextStep {
   const { currentId, questionOrder } = session
@@ -17,8 +18,11 @@ export function nextStep(session: Session): NextStep {
     if (blank === undefined) return { type: 'submit' }
     return following === undefined ? { type: 'firstBlank', id: blank } : { type: 'next', id: following }
   }
-  if (!session.submitted && !isSettled(session, currentId)) {
+  if (session.submitted) return following === undefined ? { type: 'results' } : { type: 'next', id: following }
+  if (!isSettled(session, currentId)) {
     return { type: 'check', enabled: isAnswered(session, currentId) }
   }
-  return following === undefined ? { type: 'study' } : { type: 'next', id: following }
+  if (following !== undefined) return { type: 'next', id: following }
+  const unchecked = questionOrder.find((id) => !session.graded[id])
+  return unchecked === undefined ? { type: 'home' } : { type: 'firstBlank', id: unchecked }
 }
