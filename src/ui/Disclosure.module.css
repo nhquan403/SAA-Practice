@@ -1,0 +1,59 @@
+.heading {
+  font-size: inherit;
+}
+
+.heading button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 84px;
+  padding: 18px 30px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  transition: background-color var(--fast);
+}
+
+.heading button:hover {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.heading span {
+  flex: 1;
+}
+
+.heading svg:last-child {
+  transition: transform var(--fast);
+}
+
+.heading [aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+
+.content {
+  margin-top: 8px;
+  padding: 40px 44px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+@media (max-width: 760px) {
+  .heading button {
+    min-height: 64px;
+    padding: 14px 18px;
+    border-radius: 22px;
+    font-size: 16px;
+  }
+
+  .content {
+    padding: 22px 18px;
+    border-radius: 22px;
+    font-size: 15px;
+  }
+}

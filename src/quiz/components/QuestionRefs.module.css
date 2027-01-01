@@ -1,0 +1,22 @@
+.refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.refs button {
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--refs-background, var(--fill));
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform var(--spring);
+}
+
+.refs button:hover {
+  transform: translateY(-3px);
+}

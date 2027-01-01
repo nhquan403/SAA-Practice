@@ -1,0 +1,2981 @@
+{
+  "title": "Bản đồ kiến thức SAA",
+  "intro": "Gộp và khử trùng lặp phần \"Kiến thức cần nhớ\" của cả 6 quiz (390 câu gốc) thành một tài liệu tham khảo duy nhất, tổ chức theo chủ đề AWS thay vì theo từng đề.",
+  "howTo": "<b>Cách đọc mã nguồn:</b> <code>3·Q21</code> nghĩa là <b>Quiz 3, câu Q21</b>. Mã này cố định, không đổi khi đề bị xáo thứ tự. Bấm vào mã để mở đúng câu đó.",
+  "sections": [
+    {
+      "id": "m1",
+      "title": "Compute & mô hình giá EC2",
+      "description": "Chọn mô hình giá đúng gần như luôn xoay quanh một câu: workload có <b>chịu được gián đoạn</b> không, và <b>đã biết trước lịch</b> chưa.",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "On-Demand",
+              "detail": "Trả theo giờ/giây, không cam kết. Chọn khi thời lượng dùng quá ngắn để hoàn vốn RI, hoặc yêu cầu \"không được gián đoạn\" loại Spot ngay.",
+              "sources": [
+                "4·Q37"
+              ]
+            },
+            {
+              "concept": "Reserved Instances",
+              "detail": "Cam kết 1-3 năm để giảm giá, <b>không giữ chỗ capacity</b>. Hợp workload chạy liên tục dài hạn, đã biết trước (production 24/7).",
+              "sources": [
+                "1·Q5",
+                "4·Q35"
+              ]
+            },
+            {
+              "concept": "Scheduled RI",
+              "detail": "RI cho khung giờ cố định lặp lại (vd. chạy suốt tuần trừ vài giờ cuối tuần). Không rẻ hơn Convertible RI nếu không cần đổi loại instance.",
+              "sources": [
+                "3·Q39"
+              ]
+            },
+            {
+              "concept": "Convertible RI",
+              "detail": "Cho phép đổi loại instance sau này — chỉ lợi khi cần linh hoạt đổi type, không phải cho lịch cố định.",
+              "sources": [
+                "3·Q39"
+              ]
+            },
+            {
+              "concept": "Savings Plans",
+              "detail": "Cam kết chi tiêu/giờ để giảm giá, linh hoạt hơn RI về instance family. Cũng <b>không giữ chỗ capacity</b>.",
+              "sources": [
+                "4·Q26"
+              ]
+            },
+            {
+              "concept": "Spot Instances",
+              "detail": "Rẻ nhất (giảm 70-90%) nhưng có thể bị thu hồi bất kỳ lúc nào. Loại ngay khi đề có chữ \"cannot be interrupted\".",
+              "sources": [
+                "1·Q63",
+                "5·Q30"
+              ]
+            },
+            {
+              "concept": "On-Demand Capacity Reservation",
+              "detail": "Thứ <b>duy nhất</b> đảm bảo có sẵn capacity ở một AZ vào thời điểm cần — khác hẳn RI/Savings Plans chỉ giảm giá. Ghép Savings Plans khi traffic tăng đột biến theo lịch.",
+              "sources": [
+                "1·Q5",
+                "4·Q26",
+                "4·Q35"
+              ]
+            },
+            {
+              "concept": "EC2 Hibernate",
+              "detail": "Suspend-to-disk: lưu nội dung RAM vào EBS root volume khi tắt, nạp lại khi bật — khác Stop (mất RAM) và Terminate (mất hẳn).",
+              "sources": [
+                "4·Q34"
+              ]
+            },
+            {
+              "concept": "AWS Compute Optimizer",
+              "detail": "Dùng machine learning phân tích lịch sử usage để đề xuất resize EC2/ASG/EBS/kích thước bộ nhớ Lambda — khác Trusted Advisor (chung chung hơn) và Cost Explorer (chỉ báo cáo, không tự đề xuất).",
+              "sources": [
+                "1·Q65",
+                "2·Q54",
+                "4·Q19"
+              ]
+            },
+            {
+              "concept": "Placement Group — Cluster",
+              "detail": "Gom instance sát nhau trong 1 AZ, latency/throughput cao nhất giữa các node — chuẩn cho HPC tightly-coupled.",
+              "sources": [
+                "2·Q1",
+                "6·Q46"
+              ]
+            },
+            {
+              "concept": "Placement Group — Spread",
+              "detail": "Tách máy ra phần cứng khác nhau để giảm rủi ro hỏng chung (correlated failure), không tối ưu latency.",
+              "sources": [
+                "2·Q1"
+              ]
+            },
+            {
+              "concept": "Placement Group — Partition",
+              "detail": "Chia nhóm, mỗi nhóm một rack riêng — hợp hệ phân tán lớn như HDFS, Cassandra.",
+              "sources": [
+                "2·Q1"
+              ]
+            },
+            {
+              "concept": "Detailed Monitoring",
+              "detail": "CloudWatch granularity 1 phút, khác mặc định (basic) 5 phút — bật khi đề nói thẳng \"1 minute\".",
+              "sources": [
+                "1·Q61",
+                "4·Q64"
+              ]
+            },
+            {
+              "concept": "Elastic Fabric Adapter (EFA)",
+              "detail": "Network adapter cho HPC tightly-coupled dùng MPI — về bản chất là ENA cộng thêm hỗ trợ MPI; ENA thường chỉ cho băng thông/latency cao, không có tính năng riêng cho tightly-coupled.",
+              "sources": [
+                "4·Q52"
+              ]
+            },
+            {
+              "concept": "AWS Batch (multi-node parallel job)",
+              "detail": "Chạy 1 job trải nhiều EC2 như một khối cho HPC dùng MPI/TensorFlow, không cần tự launch/quản lý EC2 như tự dựng Cluster Placement Group.",
+              "sources": [
+                "1·Q40",
+                "4·Q7"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "Auto Scaling",
+      "description": "Ba câu hỏi để chọn đúng chính sách: đã biết lịch chưa? có ngưỡng chỉ số rõ ràng không? bottleneck thật sự nằm ở đâu (không phải luôn là CPU)?",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "Target tracking",
+              "detail": "Chính sách mặc định nên chọn: nêu một chỉ số mục tiêu (vd. CPU 40-60%), AWS tự thêm/bớt máy. Giảm cooldown period để scale ra sớm hơn khi ngưỡng cần thấp hơn hiện tại.",
+              "sources": [
+                "2·Q9",
+                "3·Q22",
+                "6·Q50",
+                "5·Q63"
+              ]
+            },
+            {
+              "concept": "Scheduled action / scaling",
+              "detail": "Biết trước thời điểm tải tăng (đầu giờ làm, cuối tháng) — nâng desired capacity trước, vì scaling theo chỉ số luôn phản ứng chậm một nhịp.",
+              "sources": [
+                "2·Q62",
+                "6·Q45"
+              ]
+            },
+            {
+              "concept": "Step scaling",
+              "detail": "Phản ứng theo nhiều nấc khác nhau tùy mức độ vượt ngưỡng.",
+              "sources": [
+                "2·bảng"
+              ]
+            },
+            {
+              "concept": "Scale theo custom CloudWatch metric",
+              "detail": "Đo độ sâu SQS (ApproximateNumberOfMessages) hoặc \"backlog per instance\" — dùng khi bottleneck nằm ở hàng đợi, không phải CPU.",
+              "sources": [
+                "1·Q11,Q42",
+                "3·Q38",
+                "4·Q45"
+              ]
+            },
+            {
+              "concept": "ASG không multi-region",
+              "detail": "Một Auto Scaling group chỉ hoạt động trong phạm vi 1 Region — không thể \"mở rộng ASG sang Region khác\".",
+              "sources": [
+                "4·Q48",
+                "6·Q26"
+              ]
+            },
+            {
+              "concept": "EKS: Metrics Server → HPA / Cluster Autoscaler",
+              "detail": "Metrics Server cấp CPU/memory cho Horizontal Pod Autoscaler (scale số pod); Cluster Autoscaler scale số node khi pod hết chỗ chạy; Vertical Pod Autoscaler chỉ chỉnh tài nguyên từng pod, không scale số lượng.",
+              "sources": [
+                "6·Q31"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "title": "Container & serverless compute",
+      "description": "\"Least operational overhead\" gần như luôn đẩy về bên phải: EC2 tự quản → ECS/EKS trên EC2 → Fargate → App Runner/Lambda.",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "ECS vs EKS",
+              "detail": "EKS khi đề nhấn open-source/cloud-agnostic/giữ nguyên tooling Kubernetes; ECS là công nghệ riêng của AWS nên không thỏa \"không phụ thuộc một nhà cung cấp\".",
+              "sources": [
+                "1·Q12"
+              ]
+            },
+            {
+              "concept": "Fargate",
+              "detail": "Serverless cho cả ECS lẫn EKS — câu trả lời mỗi khi đề nói \"không muốn quản lý hạ tầng bên dưới\".",
+              "sources": [
+                "1·Q47,Q63",
+                "3·Q54",
+                "5·Q15,Q30"
+              ]
+            },
+            {
+              "concept": "AWS App Runner",
+              "detail": "Containerize + tự scale theo CloudWatch metric, nhẹ vận hành hơn cả Fargate vì không cần tự định nghĩa cluster/service.",
+              "sources": [
+                "3·Q54"
+              ]
+            },
+            {
+              "concept": "ECS Anywhere",
+              "detail": "Chạy container on-premises, ghép Fargate cho phần cloud — cùng một ECS cluster quản lý cả hai (mô hình hybrid chuẩn).",
+              "sources": [
+                "3·Q63"
+              ]
+            },
+            {
+              "concept": "taskRoleArn vs executionRoleArn",
+              "detail": "taskRoleArn = quyền cho code ứng dụng bên trong task; executionRoleArn (AmazonECSTaskExecutionRolePolicy) = quyền cho ECS agent pull image/ghi log — hai thứ khác hẳn nhau.",
+              "sources": [
+                "2·Q15",
+                "4·Q53"
+              ]
+            },
+            {
+              "concept": "IRSA (IAM Roles for Service Accounts)",
+              "detail": "Gắn IAM role riêng cho từng Kubernetes service account trong EKS — cần 2 bước: tạo role + gắn annotation, và thiết lập trust với <b>OIDC provider</b> của cluster.",
+              "sources": [
+                "1·Q41",
+                "3·Q55"
+              ]
+            },
+            {
+              "concept": "EKS private cluster + VPC endpoint",
+              "detail": "Control plane bật private access, node ở private subnet cần VPC endpoint cho EKS và ECR để join cluster / pull image mà không ra internet.",
+              "sources": [
+                "5·Q38"
+              ]
+            },
+            {
+              "concept": "EKS Secrets encryption (KMS)",
+              "detail": "Envelope encryption cho Kubernetes Secrets lưu trong etcd — Secrets Manager không trực tiếp mã hóa được dữ liệu trong etcd.",
+              "sources": [
+                "5·Q52"
+              ]
+            },
+            {
+              "concept": "AWS Lambda — giới hạn",
+              "detail": "Tối đa 15 phút chạy, tối đa 3.008 MB RAM. Loại ngay khi job chạy lâu hơn hoặc cần nạp model nặng (cold start).",
+              "sources": [
+                "1·Q63",
+                "1·Q64",
+                "6·Q3"
+              ]
+            },
+            {
+              "concept": "Lambda Provisioned Concurrency",
+              "detail": "Giữ sẵn pool function \"ấm\" để tránh cold start khi cần latency ổn định qua các đợt traffic tăng vọt theo lịch.",
+              "sources": [
+                "6·Q34"
+              ]
+            },
+            {
+              "concept": "Lambda + EventBridge",
+              "detail": "Job ngắn chạy theo lịch cố định — rẻ và ít vận hành hơn hẳn so với tự start/stop EC2.",
+              "sources": [
+                "6·Q18"
+              ]
+            },
+            {
+              "concept": "CloudFront Functions vs Lambda@Edge",
+              "detail": "CF Functions chạy ngay tại edge, JavaScript nhẹ, chi phí ~1/6 Lambda@Edge — hợp việc route động đơn giản mọi request. Lambda@Edge chạy nặng hơn (Node/Python đầy đủ), gồm cả nén file để giảm egress cost.",
+              "sources": [
+                "4·Q20",
+                "6·Q65"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "title": "Lưu trữ khối — EBS",
+      "description": "Mỗi loại volume trả lời một câu hỏi khác nhau: rẻ nhất, hiệu năng cao nhất, hay burst thất thường.",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "gp3 / gp2",
+              "detail": "Cân bằng mặc định. gp3: 3.000 IOPS nền ở mọi kích thước, thường rẻ hơn gp2. gp2: 3 IOPS/GiB, burst tới 3.000, trần 16.000 IOPS, 16 TiB.",
+              "sources": [
+                "1·Q26",
+                "6·Q42"
+              ]
+            },
+            {
+              "concept": "io1 / io2 (Provisioned IOPS)",
+              "detail": "Hiệu năng nhất quán nhất, latency thấp nhất. io1 tới 64.000 IOPS (cần Nitro), tỉ lệ tối đa 50 IOPS/GiB. Duy nhất hỗ trợ <b>Multi-Attach</b> (gp2 <u>không</u> hỗ trợ).",
+              "sources": [
+                "1·Q17",
+                "6·Q9,Q17"
+              ]
+            },
+            {
+              "concept": "st1 / sc1 (HDD)",
+              "detail": "st1: throughput cao, big data/log đọc tuần tự. sc1: rẻ nhất, dữ liệu ít truy cập.",
+              "sources": [
+                "1·bảng",
+                "6·Q6"
+              ]
+            },
+            {
+              "concept": "EC2 Instance Store",
+              "detail": "Nhanh nhất (có thể 135.000 IOPS) vì gắn vật lý trên host — mất dữ liệu khi stop, chỉ dùng khi đã tự nhân bản dữ liệu sang node khác.",
+              "sources": [
+                "1·Q15",
+                "2·Q2",
+                "6·Q55"
+              ]
+            },
+            {
+              "concept": "LVM striping nhiều volume",
+              "detail": "Một volume EBS đơn có trần IOPS riêng — vượt trần (vd. cần hơn 64.000 IOPS) phải ghép nhiều io1/io2 rồi striping bằng LVM.",
+              "sources": [
+                "3·Q59"
+              ]
+            },
+            {
+              "concept": "EBS fast snapshot restore (FSR)",
+              "detail": "Loại bỏ độ trễ \"first touch\" khi tạo volume mới từ snapshot — clone dữ liệu production sang test có ngay full performance.",
+              "sources": [
+                "5·Q32"
+              ]
+            },
+            {
+              "concept": "Data Lifecycle Manager (DLM)",
+              "detail": "Tự động hóa tạo/xóa EBS snapshot theo lịch.",
+              "sources": [
+                "5·Q4"
+              ]
+            },
+            {
+              "concept": "Recycle Bin (EBS snapshot)",
+              "detail": "Chống xóa nhầm snapshot — snapshot bị xóa nằm trong thùng rác một số ngày rồi mới mất hẳn.",
+              "sources": [
+                "2·Q56"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "navTitle": "Lưu trữ file dùng chung",
+      "title": "Lưu trữ file dùng chung — EFS / FSx / Storage Gateway",
+      "description": "Chọn theo <b>giao thức</b> đề nêu: NFS → EFS, SMB/AD → FSx Windows, cả hai → ONTAP, Lustre client → FSx Lustre.",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "Amazon EFS",
+              "detail": "NFS, chỉ Linux, nhiều EC2 mount đồng thời, cần mount target ở mỗi AZ cho HA. Hỗ trợ cross-region replication qua <b>AWS Backup</b>, RPO ~15 phút.",
+              "sources": [
+                "1·Q3,Q32",
+                "2·Q6,Q46",
+                "3·Q14,Q51",
+                "5·Q56,Q59,Q43",
+                "6·Q63"
+              ]
+            },
+            {
+              "concept": "FSx for Windows File Server",
+              "detail": "SMB + Active Directory — tín hiệu nhận diện: \"DFSR\", \"Windows file server farm\", \"failover cluster Multi-AZ\". Không hỗ trợ cross-region replication như EFS.",
+              "sources": [
+                "1·Q4,Q10",
+                "2·Q4,Q18,Q48",
+                "3·Q17",
+                "5·Q16,Q36,Q11,Q8"
+              ]
+            },
+            {
+              "concept": "FSx for Lustre",
+              "detail": "Hiệu năng cao cho HPC/ML, tích hợp thẳng S3 (nóng trên Lustre, nguội về S3). Muốn dùng với dữ liệu từ Snowball Edge phải import qua S3 trước.",
+              "sources": [
+                "2·Q5,Q10,Q34",
+                "3·Q35",
+                "6·Q51"
+              ]
+            },
+            {
+              "concept": "FSx for NetApp ONTAP",
+              "detail": "Multi-protocol — SMB và NFS cùng lúc trên một hệ thống, hợp nhất file server Windows+Linux.",
+              "sources": [
+                "3·Q57"
+              ]
+            },
+            {
+              "concept": "Storage Gateway — File Gateway",
+              "detail": "NFS/SMB → lưu vào S3, giảm chỗ chứa tại chỗ.",
+              "sources": [
+                "1·Q9,Q31",
+                "2·Q17,Q19",
+                "4·Q32"
+              ]
+            },
+            {
+              "concept": "Storage Gateway — Volume Gateway (cached/stored)",
+              "detail": "iSCSI block storage. Cached: dữ liệu chính ở AWS, chỉ cache nóng tại chỗ. Stored: toàn bộ tại chỗ, chỉ backup lên AWS.",
+              "sources": [
+                "2·Q44",
+                "4·Q32"
+              ]
+            },
+            {
+              "concept": "Storage Gateway — Tape Gateway (VTL)",
+              "detail": "Giả lập băng từ vật lý — giữ nguyên app backup cũ đang dùng VTL.",
+              "sources": [
+                "1·Q9"
+              ]
+            },
+            {
+              "concept": "Storage Gateway (dài hạn) vs DataSync (một lần)",
+              "detail": "Storage Gateway = lai on-premises/cloud liên tục; DataSync = transfer dữ liệu một lần hoặc lặp lại theo lịch, không phải hybrid storage.",
+              "sources": [
+                "6·Q36"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "title": "Lưu trữ object — S3",
+      "description": "S3 xuất hiện trong hầu như mọi đề — không chỉ như đáp án, mà cả như phần \"đã cho sẵn\" trong đề bài cần ghép thêm dịch vụ khác.",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "S3 Standard",
+              "detail": "Dữ liệu nóng, truy cập ngay, đắt nhất. Với dữ liệu tồn tại rất ngắn hạn (24h), Standard rẻ hơn Intelligent-Tiering vì không phí retrieval/tối thiểu.",
+              "sources": [
+                "4·Q41,Q46"
+              ]
+            },
+            {
+              "concept": "S3 Intelligent-Tiering",
+              "detail": "Tự chuyển tầng theo tần suất truy cập THẬT — chỉ nên dùng khi hoàn toàn không đoán trước được pattern.",
+              "sources": [
+                "1·Q50",
+                "4·Q41,Q46"
+              ]
+            },
+            {
+              "concept": "S3 Standard-IA / One Zone-IA",
+              "detail": "Rẻ hơn, tính phí lấy ra, tối thiểu 30 ngày. One Zone-IA còn có phí tối thiểu 128 KB/object — rủi ro đội phí nếu truy cập nhiều hơn dự kiến.",
+              "sources": [
+                "1·bảng",
+                "4·Q2,Q41,Q46"
+              ]
+            },
+            {
+              "concept": "S3 Glacier (Instant/Flexible/Deep Archive)",
+              "detail": "Instant: lấy ra mili giây. Flexible: phút-giờ, tối thiểu 90 ngày. Deep Archive: rẻ nhất, ~12 giờ lấy ra, tối thiểu 180 ngày, cho tuân thủ nhiều năm.",
+              "sources": [
+                "1·bảng",
+                "2·Q55",
+                "4·Q2",
+                "6·Q53"
+              ]
+            },
+            {
+              "concept": "S3 Lifecycle",
+              "detail": "Tự chuyển tầng theo tuổi tuyệt đối (vd. sau 2 năm) — khác EFS IA (chỉ theo số ngày không truy cập, tối đa 90 ngày).",
+              "sources": [
+                "2·Q21,Q63",
+                "3·Q34",
+                "6·Q48,Q53"
+              ]
+            },
+            {
+              "concept": "Versioning + MFA Delete",
+              "detail": "Chống xóa nhầm nhưng vẫn cho xóa có chủ đích — encryption/bucket policy/lifecycle <b>không</b> ngăn được hành vi xóa.",
+              "sources": [
+                "4·Q36,Q44"
+              ]
+            },
+            {
+              "concept": "S3 Object Lock — Compliance mode",
+              "detail": "Không ai xóa được, kể cả root user, suốt thời gian giữ — khác Governance mode (user đặc quyền vẫn gỡ được).",
+              "sources": [
+                "3·Q58"
+              ]
+            },
+            {
+              "concept": "S3 Bucket Key",
+              "detail": "Giảm số lần gọi KMS khi SSE-KMS cho object truy cập nhiều — cache key ở cấp bucket, không đổi mức bảo mật.",
+              "sources": [
+                "3·Q44"
+              ]
+            },
+            {
+              "concept": "S3 Access Points",
+              "detail": "Access policy riêng cho từng team dùng chung 1 bucket, quản lý qua SCP — thay vì tách bucket riêng hay IAM role cross-account phức tạp.",
+              "sources": [
+                "4·Q17"
+              ]
+            },
+            {
+              "concept": "S3 Object Lambda",
+              "detail": "Chạy code tùy biến ngay trên GET request (resize ảnh, ẩn dữ liệu nhạy cảm) — không cần tạo bản sao hay dựng proxy riêng.",
+              "sources": [
+                "4·Q16"
+              ]
+            },
+            {
+              "concept": "S3 Multi-Region Access Points",
+              "detail": "Một endpoint toàn cầu duy nhất, tự route tới bucket gần nhất — ghép Cross-Region Replication để chạy active-active.",
+              "sources": [
+                "2·Q57"
+              ]
+            },
+            {
+              "concept": "S3 Transfer Acceleration vs CloudFront",
+              "detail": "Transfer Acceleration tăng tốc <b>upload</b> (đẩy qua edge rồi chuyển tiếp qua mạng nội bộ AWS); CloudFront tăng tốc <b>download</b> (cache ở edge).",
+              "sources": [
+                "2·Q36"
+              ]
+            },
+            {
+              "concept": "S3 Requester Pays",
+              "detail": "Chuyển phí data transfer sang phía đối tác tải dữ liệu, thay vì chủ bucket chịu.",
+              "sources": [
+                "3·Q64"
+              ]
+            },
+            {
+              "concept": "S3 static website hosting",
+              "detail": "Rẻ nhất cho nội dung hoàn toàn tĩnh (HTML/CSS/JS) — EC2/Fargate/ALB đều thừa cho use case này.",
+              "sources": [
+                "2·Q58",
+                "6·Q59"
+              ]
+            },
+            {
+              "concept": "Client-side encryption",
+              "detail": "Duy nhất thỏa \"encrypt <u>before</u> uploading\" — mọi SSE (kể cả SSE-KMS) đều mã hóa <u>sau</u> khi dữ liệu tới S3.",
+              "sources": [
+                "2·Q14",
+                "3·Q53"
+              ]
+            },
+            {
+              "concept": "Cross-Region Replication (CRR)",
+              "detail": "Bucket đích cũng bắt buộc bật versioning trước khi replication hoạt động. Tự CRR không làm site sẵn sàng hơn — CloudFront còn cần khai báo <b>origin group</b> mới biết chuyển sang bucket phụ.",
+              "sources": [
+                "1·Q36",
+                "6·Q49"
+              ]
+            },
+            {
+              "concept": "Gateway VPC Endpoint cho S3",
+              "detail": "Miễn phí, cần thêm route + bucket policy giới hạn theo đúng endpoint để traffic thật sự riêng tư.",
+              "sources": [
+                "2·Q24",
+                "3·Q40,Q47",
+                "6·Q58,Q60"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m7",
+      "navTitle": "CSDL quan hệ — RDS/Aurora",
+      "title": "Cơ sở dữ liệu quan hệ — RDS & Aurora",
+      "description": "Bậc thang \"ít vận hành hơn\": tự quản MySQL trên EC2 → RDS → RDS Multi-AZ → Aurora → Aurora Serverless.",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "RDS Multi-AZ",
+              "detail": "Công thức HA lặp lại trong mọi đề: ASG+ALB tối thiểu 2 AZ, cộng RDS Multi-AZ cho tầng dữ liệu.",
+              "sources": [
+                "1·Q19,Q20",
+                "4·Q30,Q50",
+                "6·Q13"
+              ]
+            },
+            {
+              "concept": "Read Replica / Aurora Replica",
+              "detail": "Giảm tải đọc khỏi writer. Aurora hỗ trợ tới <b>15 Replica</b>, chia sẻ chung storage với primary. Chỉ thu nhỏ replica khi quá tải, đừng đụng primary.",
+              "sources": [
+                "1·Q58",
+                "2·Q13,Q23",
+                "3·Q4",
+                "5·Q48,Q62"
+              ]
+            },
+            {
+              "concept": "Aurora Custom Endpoint",
+              "detail": "Nhắm truy vấn vào đúng vài replica cụ thể trong tổng số replica — Reader endpoint chia đều cho tất cả nên không đáp ứng được yêu cầu này.",
+              "sources": [
+                "2·Q52"
+              ]
+            },
+            {
+              "concept": "Aurora Global Database",
+              "detail": "Nhân bản đa Region, độ trễ thường &lt;1 giây. RTO/RPO cực ngắn cần <b>EventBridge rule + Lambda</b> tự động promote thay vì chờ thao tác thủ công.",
+              "sources": [
+                "1·Q8,Q29",
+                "3·Q21,Q62",
+                "6·Q26,Q62"
+              ]
+            },
+            {
+              "concept": "Aurora Serverless (v1/v2)",
+              "detail": "Tải lên xuống thất thường, muốn ít vận hành nhất, tự scale compute theo tải thật.",
+              "sources": [
+                "1·Q59",
+                "2·Q43,Q49",
+                "5·Q62",
+                "6·Q56"
+              ]
+            },
+            {
+              "concept": "Mã hóa RDS đang chạy — quy trình bắt buộc",
+              "detail": "Không \"bật\" trực tiếp được: snapshot → copy snapshot có mã hóa → tạo DB mới từ bản copy → DMS đồng bộ phần phát sinh. Không tạo được cross-region encrypted read replica từ master chưa mã hóa.",
+              "sources": [
+                "1·Q30",
+                "4·Q51",
+                "5·Q64",
+                "6·Q40"
+              ]
+            },
+            {
+              "concept": "Mã hóa at-rest ≠ in-transit",
+              "detail": "KMS mã hóa dữ liệu lưu trữ; SSL/TLS (tải root certificate AWS) mã hóa đường truyền — hai việc hoàn toàn tách biệt.",
+              "sources": [
+                "1·Q18"
+              ]
+            },
+            {
+              "concept": "RDS automated backup",
+              "detail": "Trần <b>35 ngày</b>. Cần giữ lâu hơn thì ghép AWS Backup. Manual snapshot <b>không tự hết hạn</b> — phải tự dọn.",
+              "sources": [
+                "1·Q53",
+                "2·Q47"
+              ]
+            },
+            {
+              "concept": "RDS Proxy",
+              "detail": "Gộp/tái dùng connection pool — chữa \"connection timeout\" khi Lambda bùng nổ số lượng kết nối, gần như không cần sửa code. Rút ngắn downtime thực đo khi failover.",
+              "sources": [
+                "2·Q27",
+                "6·Q27"
+              ]
+            },
+            {
+              "concept": "RDS Automatic Storage Scaling",
+              "detail": "Tự tăng dung lượng khi sắp đầy, không cần thao tác thủ công hay gián đoạn.",
+              "sources": [
+                "6·Q33"
+              ]
+            },
+            {
+              "concept": "IAM database authentication",
+              "detail": "Short-lived credentials cho MySQL trên RDS — tên account CSDL phải trùng tên IAM user/role. Không dùng thẳng AWS STS được.",
+              "sources": [
+                "5·Q1"
+              ]
+            },
+            {
+              "concept": "DB Security Group tham chiếu App SG",
+              "detail": "Giới hạn DB chỉ nhận traffic từ app tier bằng cách reference Security Group của app (không phải theo IP/port) — SG luôn stateful, không có deny rule.",
+              "sources": [
+                "2·Q7",
+                "4·Q3",
+                "5·Q25"
+              ]
+            },
+            {
+              "concept": "Amazon QLDB",
+              "detail": "Sổ cái bất biến (immutable), ACID, mã hóa at-rest — khác hẳn RDS thông thường, hợp dữ liệu tài chính cần audit trail.",
+              "sources": [
+                "3·Q32"
+              ]
+            },
+            {
+              "concept": "Amazon Keyspaces",
+              "detail": "Managed, compatible Apache Cassandra — không phải DynamoDB (DynamoDB không tương thích Cassandra).",
+              "sources": [
+                "4·Q22"
+              ]
+            },
+            {
+              "concept": "DMS + SCT",
+              "detail": "DMS di trú DB, downtime tối thiểu. SCT chỉ cần khi <b>đổi loại engine</b>. Qua Snowball Edge: SCT trích xuất dữ liệu ra Edge <u>trước</u>, DMS chỉ vào cuộc sau khi dữ liệu đã lên S3.",
+              "sources": [
+                "1·Q38",
+                "4·Q9"
+              ]
+            },
+            {
+              "concept": "DMS Serverless / DMS CDC",
+              "detail": "Serverless: capacity tự co giãn khi khối lượng replicate biến động. CDC (change data capture): warm standby DR với RPO &lt;1 phút.",
+              "sources": [
+                "3·Q56",
+                "5·Q49"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m8",
+      "title": "NoSQL & cache",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "Amazon DynamoDB",
+              "detail": "Key-value bán cấu trúc, scale cao — chuẩn cho backend Lambda hoặc traffic thất thường 0→hàng nghìn req/giây. On-demand capacity cho tải không đoán trước.",
+              "sources": [
+                "2·Q38",
+                "4·Q42",
+                "6·Q8,Q54,Q38"
+              ]
+            },
+            {
+              "concept": "DynamoDB Global Tables",
+              "detail": "Đa Region, tự nhân bản, chịu được sự cố vùng.",
+              "sources": [
+                "2·Q38"
+              ]
+            },
+            {
+              "concept": "DynamoDB Streams",
+              "detail": "Bắt \"mỗi khi có bản ghi mới/sửa\" mà không đụng gì ứng dụng hiện tại, giữ log tới 24 giờ — cho Lambda poll để xử lý tiếp.",
+              "sources": [
+                "2·Q33",
+                "4·Q10"
+              ]
+            },
+            {
+              "concept": "DynamoDB TTL",
+              "detail": "Tự xóa item sau một mốc thời gian (vd. sau 12 tháng) mà không cần job dọn dẹp riêng.",
+              "sources": [
+                "2·Q39"
+              ]
+            },
+            {
+              "concept": "DynamoDB Accelerator (DAX)",
+              "detail": "Cache trong bộ nhớ đặt <u>trước DynamoDB</u> — <b>không</b> dùng được cho S3 hay bất kỳ datastore nào khác.",
+              "sources": [
+                "6·Q1"
+              ]
+            },
+            {
+              "concept": "ElastiCache for Redis",
+              "detail": "Hỗ trợ replication/HA/Multi-AZ/persistence — chọn khi cần durability hoặc failover cho cache. <b>Không hỗ trợ nhiều CPU core/thread</b>.",
+              "sources": [
+                "1·Q48",
+                "3·Q7",
+                "5·Q51",
+                "6·Q1,Q15"
+              ]
+            },
+            {
+              "concept": "ElastiCache for Memcached",
+              "detail": "Multi-threaded, nhiều core — chọn khi cần cache thuần đa luồng. <b>Không hỗ trợ HA/replication</b> (mỗi node là một phân vùng độc lập, mất node là mất dữ liệu).",
+              "sources": [
+                "5·Q9",
+                "6·Q15"
+              ]
+            },
+            {
+              "concept": "Redis AUTH command",
+              "detail": "Bắt buộc password khi client kết nối ElastiCache Redis — IAM policy/security group chỉ kiểm soát tầng mạng/AWS, không tạo xác thực tầng ứng dụng Redis.",
+              "sources": [
+                "4·Q23"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m9",
+      "title": "Di trú dữ liệu & Snow Family",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "AWS DataSync",
+              "detail": "Transfer file lượng lớn, lặp lại, tự động qua mạng — có kiểm tra toàn vẹn, mã hóa sẵn. Chạy trên Direct Connect cho băng thông ổn định.",
+              "sources": [
+                "1·Q25",
+                "3·Q12",
+                "4·Q54,Q57"
+              ]
+            },
+            {
+              "concept": "Snowball / Snowball Edge",
+              "detail": "Mạng quá yếu/saturated hoặc dữ liệu quá lớn — chuyển bằng thiết bị vật lý. Edge có thêm compute để xử lý tại chỗ. 1 thiết bị ≈ 80 TB — tính số lượng theo tổng dung lượng. Chỉ chọn được <b>S3 bucket</b> làm đích, không chọn thẳng Glacier vault.",
+              "sources": [
+                "1·Q34",
+                "2·Q29",
+                "5·Q61,Q65"
+              ]
+            },
+            {
+              "concept": "Application Migration Service (MGN)",
+              "detail": "Lift-and-shift chuẩn: cài Replication Agent → replicate xong bật test instance → cutover. Dùng cả cho DR pilot light server/app.",
+              "sources": [
+                "1·Q45"
+              ]
+            },
+            {
+              "concept": "AWS License Manager",
+              "detail": "Quản lý license phần mềm (Microsoft, SAP, Oracle, IBM) trải giữa on-premises và AWS theo đúng điều khoản hợp đồng.",
+              "sources": [
+                "4·Q15"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "navTitle": "Phân tích, streaming & ML",
+      "title": "Phân tích dữ liệu, streaming & ML",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "Kinesis Data Streams",
+              "detail": "Giữ đúng thứ tự <b>trong một shard</b>; partition key quyết định shard. Giữ dữ liệu 24h–365 ngày, 1 MB/s vào · 2 MB/s ra mỗi shard. KCL nói \"partition\" (theo record), không phải \"shard\" (hạ tầng), khi hỏi giữ thứ tự.",
+              "sources": [
+                "1·Q7,Q16",
+                "4·Q60,Q61",
+                "5·Q41"
+              ]
+            },
+            {
+              "concept": "Kinesis Data Firehose",
+              "detail": "Nạp thẳng vào đích (S3/Redshift) gần real-time — không cần viết consumer.",
+              "sources": [
+                "1·bảng",
+                "5·Q24,Q41"
+              ]
+            },
+            {
+              "concept": "Amazon Athena",
+              "detail": "SQL trực tiếp trên dữ liệu ở S3, hoàn toàn serverless, không dựng server nào.",
+              "sources": [
+                "2·Q51",
+                "5·Q7,Q23",
+                "6·Q29"
+              ]
+            },
+            {
+              "concept": "Redshift + Redshift Spectrum",
+              "detail": "Data warehouse OLAP cho &gt;500TB; Spectrum query thẳng file trên S3 không cần load vào Redshift trước. RDS chỉ hợp OLTP, không hợp quy mô này.",
+              "sources": [
+                "4·Q27"
+              ]
+            },
+            {
+              "concept": "AWS Glue",
+              "detail": "ETL thật sự (transformation job) — khác Athena/QuickSight vốn chỉ query/visualize. Ghép security configuration + KMS key riêng từng khách khi cần mã hóa multi-tenant.",
+              "sources": [
+                "1·Q44",
+                "5·Q61"
+              ]
+            },
+            {
+              "concept": "AWS Lake Formation",
+              "detail": "Kho dữ liệu tập trung cho ML, gom cả RDS lẫn S3 sẵn có. Tag-based access control cấp quyền cross-account theo tag.",
+              "sources": [
+                "3·Q33",
+                "6·Q21"
+              ]
+            },
+            {
+              "concept": "Amazon EMR",
+              "detail": "Hadoop/Spark managed, xử lý dữ liệu lớn theo cluster. EMR runtime roles phân quyền theo từng job, chặn truy cập IMDS.",
+              "sources": [
+                "1·Q54"
+              ]
+            },
+            {
+              "concept": "OpenSearch + Managed Grafana",
+              "detail": "OpenSearch lo tìm kiếm/phân tích; Grafana lo vẽ biểu đồ — hai vai trò khác nhau trong cùng pipeline.",
+              "sources": [
+                "2·Q50"
+              ]
+            },
+            {
+              "concept": "Amazon QuickSight",
+              "detail": "Dashboard trực quan, kết nối nhiều nguồn (S3+RDS...), share theo user/group — chi tiết hơn IAM role cho việc phân quyền xem dashboard.",
+              "sources": [
+                "5·Q19,Q20",
+                "6·Q22"
+              ]
+            },
+            {
+              "concept": "Amazon Comprehend / Transcribe / Rekognition / Translate",
+              "detail": "Comprehend: phân tích cảm xúc/NLP văn bản. Transcribe: audio→text, nhận diện nhiều speaker. Rekognition: ảnh/video. Translate: dịch ngôn ngữ. Dùng ngay, không cần huấn luyện.",
+              "sources": [
+                "2·Q39",
+                "5·Q23"
+              ]
+            },
+            {
+              "concept": "Amazon SageMaker + Data Exchange",
+              "detail": "SageMaker: build/train/deploy model fully managed. Data Exchange: lấy data set bên thứ ba (DataSync không cấp quyền dữ liệu bên ngoài).",
+              "sources": [
+                "4·Q13",
+                "6·Q22"
+              ]
+            },
+            {
+              "concept": "Managed Service for Apache Flink",
+              "detail": "Phân tích streaming thật sự real-time — Kinesis Data Streams + Lambda vẫn phải tự quản lý/scale consumer.",
+              "sources": [
+                "5·Q41"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m11",
+      "title": "Nhắn tin & tách rời hệ thống",
+      "description": "SQS = kéo (pull/poll), SNS = đẩy (push). Nhầm chiều này là bẫy tái diễn nhiều nhất trong cả bộ đề.",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "SQS Standard",
+              "detail": "Hàng đợi, decouple/đệm tải/retry/DLQ. <b>Không có priority</b> trong 1 queue — cần ưu tiên thì tách 2 queue riêng. Pull-based: consumer tự poll.",
+              "sources": [
+                "1·Q11,Q21,Q42",
+                "2·Q41,Q64",
+                "3·Q28,Q30",
+                "4·Q45,Q55",
+                "6·Q4,Q35"
+              ]
+            },
+            {
+              "concept": "SQS FIFO",
+              "detail": "Giữ đúng thứ tự trong cùng message group; hỗ trợ tới 3.000 msg/giây khi dùng batching.",
+              "sources": [
+                "3·Q18",
+                "4·Q4"
+              ]
+            },
+            {
+              "concept": "Dead-letter queue (DLQ)",
+              "detail": "Hứng message lỗi sau số lần thử nhất định, không chặn hàng đợi chính.",
+              "sources": [
+                "1·Q35",
+                "3·Q30"
+              ]
+            },
+            {
+              "concept": "Amazon SNS",
+              "detail": "Pub/sub, fan-out tới nhiều subscriber cùng lúc. Push-based — làm target để invoke Lambda bất đồng bộ.",
+              "sources": [
+                "1·Q60",
+                "2·Q33",
+                "4·Q8,Q28,Q29"
+              ]
+            },
+            {
+              "concept": "Amazon EventBridge",
+              "detail": "Bus sự kiện, định tuyến theo luật giữa các dịch vụ; EventBridge Scheduler cho lịch chạy (thay cron tự viết).",
+              "sources": [
+                "1·bảng",
+                "3·Q21,Q62",
+                "4·Q29",
+                "6·Q18,Q27"
+              ]
+            },
+            {
+              "concept": "Amazon MQ",
+              "detail": "Hỗ trợ sẵn giao thức chuẩn công nghiệp (JMS/AMQP/MQTT/STOMP) — dùng khi migrate broker mà <b>không được sửa code</b>. SQS/SNS là độc quyền Amazon, không nói được các giao thức này.",
+              "sources": [
+                "4·Q1,Q30"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m12",
+      "title": "API & tích hợp ứng dụng",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "API Gateway REST + Lambda",
+              "detail": "Kiến trúc serverless phổ biến nhất — HA, scalable, cost-effective, chỉ tính phí theo request.",
+              "sources": [
+                "5·Q3",
+                "6·Q38,Q44"
+              ]
+            },
+            {
+              "concept": "API Gateway WebSocket API",
+              "detail": "Giữ kết nối liên tục (chat real-time) — khác REST API vốn theo mô hình request-response.",
+              "sources": [
+                "6·Q20"
+              ]
+            },
+            {
+              "concept": "API Gateway canary release",
+              "detail": "Đưa % nhỏ traffic sang version mới, xác nhận ổn định rồi mới promote — an toàn hơn dịch chuyển DNS dần qua Route 53.",
+              "sources": [
+                "5·Q44"
+              ]
+            },
+            {
+              "concept": "API Gateway resource policy",
+              "detail": "Giới hạn theo dải IP cụ thể, gắn thẳng vào API — khác IAM policy (gắn theo người dùng/role).",
+              "sources": [
+                "3·Q41"
+              ]
+            },
+            {
+              "concept": "API Gateway custom domain",
+              "detail": "Regional endpoint <b>bắt buộc</b> ACM certificate cùng Region — request cert ở Region khác là sai ngay.",
+              "sources": [
+                "5·Q54"
+              ]
+            },
+            {
+              "concept": "AWS AppSync",
+              "detail": "Dịch vụ managed duy nhất cho <b>GraphQL API</b> — API Gateway không tạo được kiểu này. Nhiều data source + resolver là lựa chọn ít vận hành nhất khi cần query nhiều bảng DynamoDB cùng lúc.",
+              "sources": [
+                "4·Q18",
+                "6·Q30"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m13",
+      "title": "Mạng riêng trong VPC",
+      "description": "Câu hỏi mạng gần như luôn quy về: nối bao nhiêu VPC/account, có cần transitive không, và có phải ra internet công cộng không.",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "NAT Gateway",
+              "detail": "Đặt ở <b>public subnet</b> mỗi AZ, route table private subnet cùng AZ trỏ qua đó cho outbound-only internet. Internet Gateway gắn vào <u>VPC</u>, không phải subnet.",
+              "sources": [
+                "3·Q11",
+                "5·Q2",
+                "6·Q5,Q7"
+              ]
+            },
+            {
+              "concept": "VPC Peering",
+              "detail": "Nối trực tiếp 2 VPC bằng IP riêng, đơn giản, không qua thiết bị trung gian. <b>Không bắc cầu</b> (transitive) — A–B, B–C không suy ra A–C.",
+              "sources": [
+                "1·Q13",
+                "3·Q2",
+                "5·Q5,Q40"
+              ]
+            },
+            {
+              "concept": "Transit Gateway",
+              "detail": "Hub trung tâm cho nhiều VPC/account + on-premises, hỗ trợ <b>transitive routing</b> — ít vận hành hơn nhiều so với peering từng cặp hoặc Direct Connect riêng cho mỗi account. Kết hợp AWS RAM để chia sẻ.",
+              "sources": [
+                "2·Q11,Q45",
+                "4·Q25",
+                "5·Q5",
+                "6·Q2"
+              ]
+            },
+            {
+              "concept": "PrivateLink (Interface Endpoint) + NLB",
+              "detail": "Chỉ chia sẻ đúng <b>một</b> dịch vụ sang VPC khác/account khác, kể cả SaaS bên thứ ba — không cho vào resource khác trong VPC nguồn.",
+              "sources": [
+                "2·Q20",
+                "3·Q65"
+              ]
+            },
+            {
+              "concept": "Gateway VPC Endpoint",
+              "detail": "Chỉ tồn tại cho <b>S3 và DynamoDB</b> — miễn phí, nhưng luôn cần thêm route table entry, thiếu route thì traffic vẫn đi qua NAT/internet như cũ.",
+              "sources": [
+                "1·Q6,Q39",
+                "2·Q24",
+                "3·Q40,Q47",
+                "4·Q11",
+                "6·Q58,Q60"
+              ]
+            },
+            {
+              "concept": "Direct Connect (DX)",
+              "detail": "Đường riêng vật lý, băng thông ổn định — <b>lead time lắp đặt dài (thường &gt;1 tháng)</b>. Độ bền tăng dần: 1 kết nối → nhiều kết nối cùng địa điểm → nhiều kết nối <u>khác địa điểm</u>. Không tự mã hóa — cần thêm VPN qua Virtual Private Gateway nếu cần mã hóa.",
+              "sources": [
+                "2·Q12",
+                "3·Q37",
+                "4·Q12,Q25,Q31",
+                "6·Q2"
+              ]
+            },
+            {
+              "concept": "Site-to-Site VPN",
+              "detail": "Dựng nhanh hơn Direct Connect nhiều, đi qua internet công cộng nhưng có mã hóa — hợp khi cần kết nối private ngay sau migrate.",
+              "sources": [
+                "3·Q45",
+                "5·Q28"
+              ]
+            },
+            {
+              "concept": "AWS Network Firewall",
+              "detail": "Lọc traffic theo <b>tên miền</b> (domain list rule group) — Security Group/NACL chỉ hiểu IP và cổng, không hiểu tên miền.",
+              "sources": [
+                "2·Q31"
+              ]
+            },
+            {
+              "concept": "Gateway Load Balancer (GWLB) + endpoint",
+              "detail": "Chèn virtual appliance bảo mật bên thứ ba vào giữa luồng traffic — mô hình chuẩn: GWLB ở account mạng trung tâm, mỗi account dịch vụ có GWLB endpoint riêng.",
+              "sources": [
+                "1·Q56",
+                "5·Q26"
+              ]
+            },
+            {
+              "concept": "AWS Private 5G vs Wavelength",
+              "detail": "Private 5G: tự triển khai mạng cellular riêng (AWS cấp cả phần cứng/mềm). Wavelength: nhúng compute/storage AWS vào mạng 5G của nhà mạng để giảm latency.",
+              "sources": [
+                "4·Q21"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m14",
+      "title": "Cân bằng tải & phân phối toàn cầu",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "ALB / NLB / GWLB",
+              "detail": "ALB: Layer 7 (HTTP/HTTPS), định tuyến theo path/host/header. NLB: Layer 4, TCP/UDP thuần, IP tĩnh, latency cực thấp — chuẩn cho game/streaming. GWLB: Layer 3, chèn thiết bị bảo mật.",
+              "sources": [
+                "1·bảng",
+                "3·Q50",
+                "4·Q38",
+                "6·Q23"
+              ]
+            },
+            {
+              "concept": "AWS Global Accelerator",
+              "detail": "2 IP tĩnh anycast (BYOIP tối đa 2 dải /24), traffic vào mạng xương sống AWS ngay từ edge — hỗ trợ cả TCP và UDP, failover tính bằng giây. Tín hiệu: \"static IP\", \"UDP\", \"đa Region\".",
+              "sources": [
+                "1·Q1,Q43",
+                "3·Q5,Q29",
+                "4·Q24",
+                "6·Q23"
+              ]
+            },
+            {
+              "concept": "Amazon CloudFront",
+              "detail": "CDN cache HTTP/HTTPS ở edge. Origin không bắt buộc trên AWS (custom origin). Price class hạ chi phí theo vùng thật có khách. Geo restriction chặn theo quốc gia. Không nằm trong VPC/subnet nào.",
+              "sources": [
+                "1·Q24,Q27,Q36",
+                "2·Q36",
+                "3·Q16,Q49",
+                "4·Q39,Q40,Q49,Q62",
+                "5·Q35,Q50",
+                "6·Q39"
+              ]
+            },
+            {
+              "concept": "CloudFront Signed URL vs Signed Cookie",
+              "detail": "Signed URL: giới hạn đúng 1 object. Signed Cookie: cấp quyền cho nhiều file/thư mục cùng lúc bằng 1 cookie — hiệu quả hơn khi cần cấp hàng loạt.",
+              "sources": [
+                "1·Q52",
+                "5·Q46"
+              ]
+            },
+            {
+              "concept": "Origin Access Identity (OAI)",
+              "detail": "Đường duy nhất vào bucket S3 gốc qua CloudFront — chỉ bảo vệ được origin S3, <b>không</b> bảo vệ được origin EC2/ALB.",
+              "sources": [
+                "3·Q26",
+                "4·Q62,Q63"
+              ]
+            },
+            {
+              "concept": "Route 53 — Latency routing",
+              "detail": "Định tuyến theo độ trễ đo được thực tế — khác geoproximity (theo vị trí resource, dùng bias) và geolocation (theo quốc gia người dùng, dùng cho bản quyền nội dung).",
+              "sources": [
+                "3·Q52",
+                "4·Q33"
+              ]
+            },
+            {
+              "concept": "Route 53 — Failover routing + health check",
+              "detail": "Tự động chuyển traffic sang Region/resource dự phòng khi health check thất bại — thay thế việc tự tay sửa DNS record.",
+              "sources": [
+                "1·Q22",
+                "3·Q10,Q27",
+                "6·Q26"
+              ]
+            },
+            {
+              "concept": "ALIAS record",
+              "detail": "Trỏ được thẳng vào apex domain (khác CNAME), không tính phí truy vấn khi trỏ tới tài nguyên AWS như CloudFront.",
+              "sources": [
+                "3·Q16"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m15",
+      "title": "IAM, danh tính & nhiều account",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "IAM Role (thay access key)",
+              "detail": "Không bao giờ hard-code user/mật khẩu/access key trong code hay file cấu hình — gắn role để credential tự cấp tạm và xoay vòng.",
+              "sources": [
+                "1·Q28",
+                "5·Q29"
+              ]
+            },
+            {
+              "concept": "Permissions boundary",
+              "detail": "Đặt <b>trần quyền</b> cho một user/role — dù gắn thêm policy mạnh tới đâu, quyền thực tế không vượt qua trần. Hợp bài toán \"cho dev tự gắn policy nhưng không được thành admin\".",
+              "sources": [
+                "2·Q8,Q30"
+              ]
+            },
+            {
+              "concept": "Service Control Policy (SCP)",
+              "detail": "Áp luật lên nhiều account cùng lúc, đặt ở <b>root OU</b> để phủ toàn bộ cây tổ chức. Chỉ <b>giới hạn quyền tối đa</b>, tự nó <u>không cấp quyền</u> — vẫn cần IAM policy allow riêng.",
+              "sources": [
+                "1·Q2,Q51",
+                "3·Q6",
+                "6·Q16,Q57"
+              ]
+            },
+            {
+              "concept": "Tag Policy + SCP",
+              "detail": "Bắt buộc gắn tag đúng giá trị cần <b>cả hai</b>: SCP chặn tạo resource thiếu tag, tag policy ép đúng giá trị được phép.",
+              "sources": [
+                "1·Q51"
+              ]
+            },
+            {
+              "concept": "AWS Organizations + Control Tower",
+              "detail": "Control Tower dựng Landing Zone, account factory tự tạo account + networking theo template — nhanh hơn tự viết CloudFormation hay tự cấu hình Organizations+SCP từ đầu.",
+              "sources": [
+                "2·Q62",
+                "4·Q14"
+              ]
+            },
+            {
+              "concept": "AWS RAM (Resource Access Manager)",
+              "detail": "Chia sẻ subnet/Transit Gateway giữa các account trong Organizations — <b>không</b> dùng được để chia sẻ Reserved Instance.",
+              "sources": [
+                "1·Q62",
+                "5·Q5,Q45"
+              ]
+            },
+            {
+              "concept": "Reserved Instance sharing",
+              "detail": "Bật RI sharing trong billing preferences của chính account đã mua (không phải management account), rồi mời account khác vào Organizations.",
+              "sources": [
+                "5·Q45"
+              ]
+            },
+            {
+              "concept": "aws:PrincipalOrgID",
+              "detail": "Điều kiện trong resource/bucket policy giới hạn theo <u>toàn bộ</u> Organization, tự cập nhật khi thêm/bớt account — ít effort nhất so với liệt kê từng account ID.",
+              "sources": [
+                "5·Q14,Q34"
+              ]
+            },
+            {
+              "concept": "Amazon Cognito — User Pool vs Identity Pool",
+              "detail": "<b>User Pool</b>: xác thực (đăng nhập/đăng ký, trả token). <b>Identity Pool</b>: đổi token đó lấy credential AWS tạm để gọi S3/DynamoDB. \"Upload S3 sau khi đăng nhập\" cần <u>cả hai</u>.",
+              "sources": [
+                "1·Q39",
+                "5·Q42,Q47"
+              ]
+            },
+            {
+              "concept": "IAM Identity Center + AD Connector/Directory Service",
+              "detail": "Dùng Active Directory on-premises sẵn có cho SSO nhiều AWS account — AD Connector chỉ làm cầu nối, không nhân bản thư mục nên nhẹ công nhất.",
+              "sources": [
+                "2·Q37",
+                "3·Q48,Q60",
+                "5·Q42"
+              ]
+            },
+            {
+              "concept": "IAM Roles Anywhere",
+              "detail": "Cấp credential tạm cho workload <b>ngoài AWS</b> (server on-premises) dựa trên chứng chỉ X.509 — không cần lưu access key dài hạn.",
+              "sources": [
+                "1·Q49"
+              ]
+            },
+            {
+              "concept": "Secrets Manager vs Parameter Store",
+              "detail": "Secrets Manager: tự động xoay vòng (rotate) credential theo chu kỳ, mạnh hơn. Parameter Store: rẻ hơn, hợp cấu hình thường, <b>không tự rotate</b>.",
+              "sources": [
+                "1·Q55",
+                "2·Q42",
+                "4·Q5"
+              ]
+            },
+            {
+              "concept": "Chuyển account sang Organization khác",
+              "detail": "Làm ngay trong console AWS Organizations — resource vẫn thuộc quyền kiểm soát account đó, không cần tạo account mới rồi chuyển resource.",
+              "sources": [
+                "4·Q58"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m16",
+      "title": "Mã hóa dữ liệu",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "SSE-S3 / SSE-KMS / SSE-C",
+              "detail": "Server-side encryption — khóa do S3 quản lý / do KMS quản lý / do khách tự cấp. Luôn mã hóa <u>sau</u> khi dữ liệu tới S3.",
+              "sources": [
+                "1·gloss"
+              ]
+            },
+            {
+              "concept": "Client-side encryption",
+              "detail": "Mã hóa ngay tại máy khách <u>trước khi gửi đi</u> — duy nhất thỏa yêu cầu \"encrypt before upload\".",
+              "sources": [
+                "2·Q14",
+                "3·Q53"
+              ]
+            },
+            {
+              "concept": "Mã hóa EBS + RDS cùng lúc bằng KMS",
+              "detail": "Yêu cầu PII toàn diện phải mã hóa <b>cả EBS lẫn RDS</b> bằng KMS key — chỉ mã hóa một bên là chưa đủ.",
+              "sources": [
+                "6·Q64"
+              ]
+            },
+            {
+              "concept": "S3 Bucket Key",
+              "detail": "Giảm số lần gọi KMS cho SSE-KMS mà không đổi mức bảo mật (đã liệt kê ở mục S3).",
+              "sources": [
+                "3·Q44"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m17",
+      "navTitle": "Bảo mật mạng: SG/NACL/WAF/Shield",
+      "title": "Bảo mật mạng: SG / NACL / WAF / Shield",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "Security Group",
+              "detail": "Stateful, cấp instance/ENI, xử lý không quan trọng thứ tự. <b>Chỉ có rule allow</b> — không thể deny theo CIDR.",
+              "sources": [
+                "3·Q8",
+                "5·Q25",
+                "6·Q7,Q16"
+              ]
+            },
+            {
+              "concept": "NACL",
+              "detail": "Stateless, cấp subnet, xử lý theo số rule <b>tăng dần</b>, khớp là dừng. Dùng khi cần chặn theo dải CIDR cụ thể (SG không làm được).",
+              "sources": [
+                "3·Q8"
+              ]
+            },
+            {
+              "concept": "AWS WAF",
+              "detail": "Chặn theo IP/rule tại tầng CloudFront hoặc ALB — <b>chỉ gắn được vào ALB</b>, không gắn được Classic/Network Load Balancer. Rate-based rule giảm nhẹ DDoS Layer 7.",
+              "sources": [
+                "4·Q40,Q59",
+                "5·Q21,Q57"
+              ]
+            },
+            {
+              "concept": "AWS Shield",
+              "detail": "Chỉ chống DDoS <b>Layer 3/4</b> — không chống được SQL injection/XSS (Layer 7), đó là việc của WAF.",
+              "sources": [
+                "5·Q21,Q57"
+              ]
+            },
+            {
+              "concept": "AWS Firewall Manager",
+              "detail": "Cấu hình tập trung WAF rules áp dụng nhiều account/Region cùng lúc, tự áp khi thêm resource mới.",
+              "sources": [
+                "5·Q21"
+              ]
+            },
+            {
+              "concept": "CloudFront geo restriction",
+              "detail": "Chặn/cho phép theo quốc gia người xem — đơn giản nhất cho yêu cầu bản quyền, dễ hơn nhiều so với chặn theo IP bằng NACL.",
+              "sources": [
+                "4·Q39",
+                "5·Q50"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m18",
+      "navTitle": "Giám sát, log, chi phí & vận hành",
+      "title": "Giám sát, ghi log, chi phí & vận hành",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Khái niệm",
+            "Là gì / Use case phổ biến",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "AWS CloudTrail",
+              "detail": "Ai gọi API gì, khi nào, từ IP nào (audit). Mặc định chỉ ghi <b>management event</b> — muốn log truy cập object S3 cụ thể phải bật thêm <b>data event</b>. Log file validation phát hiện log bị sửa.",
+              "sources": [
+                "3·Q1",
+                "5·Q13,Q27,Q33"
+              ]
+            },
+            {
+              "concept": "AWS Config",
+              "detail": "Theo dõi <b>configuration changes</b> của resource — gửi history file mỗi 6 giờ mỗi loại resource. Khác hẳn CloudTrail (API call).",
+              "sources": [
+                "5·Q13,Q33",
+                "5·Q39"
+              ]
+            },
+            {
+              "concept": "CloudWatch — custom metric",
+              "detail": "Không có sẵn metric RAM/swap mặc định — mọi chỉ số bộ nhớ phải qua <b>CloudWatch agent</b> gửi lên dưới dạng custom metric.",
+              "sources": [
+                "6·Q47"
+              ]
+            },
+            {
+              "concept": "CloudWatch Container Insights",
+              "detail": "Dashboard tập trung CPU/memory theo namespace/service/pod của EKS/ECS mà không cần tự dựng Prometheus/Grafana.",
+              "sources": [
+                "3·Q25"
+              ]
+            },
+            {
+              "concept": "VPC Flow Logs",
+              "detail": "Gắn vào network interface cụ thể (vd. của ELB) để ghi chi tiết source/destination/protocol — CloudTrail/CloudWatch Logs không tự ghi loại traffic này.",
+              "sources": [
+                "6·Q10"
+              ]
+            },
+            {
+              "concept": "Amazon GuardDuty",
+              "detail": "Phát hiện hành vi xâm nhập/thỏa hiệp trên EC2/S3. Không có CloudWatch metric riêng — dùng CloudWatch/EventBridge rule bắt sự kiện rồi trigger SNS.",
+              "sources": [
+                "4·Q29",
+                "6·Q61"
+              ]
+            },
+            {
+              "concept": "Amazon Macie",
+              "detail": "Machine learning phát hiện dữ liệu nhạy cảm (PII/PHI) trong S3 — Security Hub không phát hiện được loại dữ liệu cụ thể này.",
+              "sources": [
+                "5·Q53"
+              ]
+            },
+            {
+              "concept": "Amazon Security Lake",
+              "detail": "Gom, chuẩn hóa (OCSF), lưu dữ liệu bảo mật từ nhiều account/Region vào S3.",
+              "sources": [
+                "2·Q59"
+              ]
+            },
+            {
+              "concept": "Cost Explorer (+ API) / AWS Budgets",
+              "detail": "Cost Explorer: phân tích chi tiêu chi tiết, filter, forecast (API hỗ trợ pagination). Budgets: cảnh báo/action tự động khi vượt ngưỡng, billing trễ tới <b>24 giờ</b> — không có real-time theo phút.",
+              "sources": [
+                "4·Q19",
+                "5·Q20",
+                "6·Q19,Q28"
+              ]
+            },
+            {
+              "concept": "Systems Manager — Session Manager",
+              "detail": "Truy cập EC2 private subnet không cần mở port nào, mọi phiên đều ghi log — hợp cho nhà thầu ngoài.",
+              "sources": [
+                "3·Q60"
+              ]
+            },
+            {
+              "concept": "Systems Manager — Run Command",
+              "detail": "Chạy cùng lệnh trên nhóm lớn instance (vd. 500 máy) mà không cần SSH riêng lẻ.",
+              "sources": [
+                "5·Q37"
+              ]
+            },
+            {
+              "concept": "Systems Manager — Patch Manager",
+              "detail": "Vá lỗ hổng khẩn cấp hàng loạt instance theo tag, nhanh hơn hẳn tự viết Lambda.",
+              "sources": [
+                "5·Q17"
+              ]
+            },
+            {
+              "concept": "Systems Manager — Maintenance Windows",
+              "detail": "Tự động deregister instance khỏi ALB trước khi patch trong một khung giờ cố định, rồi đưa lại sau.",
+              "sources": [
+                "3·Q43"
+              ]
+            },
+            {
+              "concept": "Systems Manager — Parameter Store",
+              "detail": "Lưu credentials/config để đọc từ code thay vì hard-code (đã nêu ở mục IAM).",
+              "sources": [
+                "4·Q5"
+              ]
+            },
+            {
+              "concept": "AWS Service Catalog",
+              "detail": "Phân phối bộ solution/tool chuẩn cho nhiều người dùng theo self-service, quản lý tập trung.",
+              "sources": [
+                "6·Q32"
+              ]
+            },
+            {
+              "concept": "CloudFormation / StackSets",
+              "detail": "Dựng hạ tầng lặp lại, có thể tái lập quy mô lớn (nhiều account/OU) — không làm tay qua Console.",
+              "sources": [
+                "3·Q36",
+                "5·Q12"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m19",
+      "navTitle": "Disaster Recovery",
+      "title": "Chiến lược Disaster Recovery",
+      "description": "Bốn chiến lược xếp theo RTO/RPO và chi phí tăng dần — số càng nhỏ thì chiến lược càng gần active-active.",
+      "blocks": [
+        {
+          "type": "concepts",
+          "columns": [
+            "Chiến lược",
+            "Đặc điểm / RTO·RPO điển hình",
+            "Xuất hiện trong quiz"
+          ],
+          "rows": [
+            {
+              "concept": "Backup &amp; Restore",
+              "detail": "Rẻ nhất — chỉ có bản backup online, không gì chạy sẵn. RTO/RPO tính bằng giờ/ngày.",
+              "sources": [
+                "3·bảng",
+                "4·Q6",
+                "6·Q12"
+              ]
+            },
+            {
+              "concept": "Pilot Light",
+              "detail": "Một phần lõi (đồng bộ dữ liệu mutable) luôn chạy, phần còn lại tắt hẳn (desired/max = 0) cho tới khi cần. RTO vài chục phút.",
+              "sources": [
+                "1·Q5 (khái niệm liên quan)",
+                "3·bảng",
+                "4·Q6"
+              ]
+            },
+            {
+              "concept": "Warm Standby",
+              "detail": "Bản scaled-down nhưng đầy đủ chức năng luôn chạy sẵn — RTO vài phút. Mở rộng từ pilot light bằng cách luôn chạy sẵn các thành phần business-critical.",
+              "sources": [
+                "4·Q6",
+                "5·Q6,Q49"
+              ]
+            },
+            {
+              "concept": "Multi-site (active-active)",
+              "detail": "Chạy song song thật ở cả 2 nơi (AWS + AWS khác, hoặc AWS + on-premises) — RTO/RPO thấp nhất, chi phí cao nhất. Chọn khi cần failover gần như liền mạch, ít mất dữ liệu nhất.",
+              "sources": [
+                "3·bảng",
+                "5·Q6",
+                "6·Q12"
+              ]
+            },
+            {
+              "concept": "Aurora Global Database cho DR",
+              "detail": "Cách duy nhất đạt RPO ~1 giây / RTO &lt;1 phút cho DR đa Region — RDS Multi-AZ chỉ chống mất 1 AZ, cross-Region read replica có độ trễ lớn hơn nhiều.",
+              "sources": [
+                "3·Q21,Q62",
+                "6·Q62"
+              ]
+            },
+            {
+              "concept": "Copy AMI cross-region + CloudFormation",
+              "detail": "DR cho EC2: copy AMI sang Region đích rồi launch instance mới — dùng CloudFormation để tự động dựng lại hạ tầng khi cần, rẻ hơn giữ instance chạy sẵn 24/7.",
+              "sources": [
+                "4·Q43",
+                "5·Q12",
+                "6·Q11"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "traps",
+      "title": "Kiến thức bẫy",
+      "description": "Gộp toàn bộ mục \"Bẫy thường gặp\" của cả 6 quiz, khử trùng lặp. Đây là danh sách đáng đọc lại ngay trước khi vào phòng thi.",
+      "blocks": [
+        {
+          "type": "traps",
+          "items": [
+            {
+              "title": "RI / Savings Plans không giữ chỗ capacity",
+              "detail": "Chúng chỉ giảm giá. Muốn chắc chắn có máy vào giờ cần thì phải là On-Demand Capacity Reservation.",
+              "sources": [
+                "1·Q5"
+              ]
+            },
+            {
+              "title": "Convertible RI không rẻ hơn Scheduled RI cho lịch cố định",
+              "detail": "Convertible chỉ có lợi khi cần đổi loại instance sau này, không phải khi lịch chạy đã biết trước.",
+              "sources": [
+                "3·Q39"
+              ]
+            },
+            {
+              "title": "ASG không thể mở rộng sang Region khác",
+              "detail": "Một Auto Scaling group chỉ hoạt động trong phạm vi 1 Region duy nhất.",
+              "sources": [
+                "4·Q48",
+                "6·Q26"
+              ]
+            },
+            {
+              "title": "Nhiều instance trong 1 AZ không phải là High Availability",
+              "detail": "Sáu/tám máy cùng một AZ vẫn chết chung khi AZ đó sập — cần tối thiểu 2 AZ.",
+              "sources": [
+                "1·Q20",
+                "2·Q3"
+              ]
+            },
+            {
+              "title": "Scale theo CPU khi nghẽn nằm ở hàng đợi là sai hướng",
+              "detail": "Phải scale theo độ sâu queue (ApproximateNumberOfMessages), không phải CPU.",
+              "sources": [
+                "1·Q11,Q42",
+                "3·Q38"
+              ]
+            },
+            {
+              "title": "gp2 KHÔNG hỗ trợ EBS Multi-Attach",
+              "detail": "Chỉ io1 và io2 mới hỗ trợ tính năng này, dù gp2 vẫn là SSD tốt cho use case khác.",
+              "sources": [
+                "6·Q17"
+              ]
+            },
+            {
+              "title": "EBS chỉ gắn được vào 1 instance (trừ Multi-Attach)",
+              "detail": "Đưa app lên Auto Scaling group nhiều máy thì mỗi máy có EBS riêng — người dùng chỉ thấy một phần dữ liệu. Chữa bằng EFS.",
+              "sources": [
+                "2·Q6,Q46"
+              ]
+            },
+            {
+              "title": "Một volume EBS có trần IOPS riêng dù chọn provisioned IOPS cao",
+              "detail": "Vượt trần phải striping nhiều volume bằng LVM — không có cách \"tăng thêm\" IOPS trên chính volume đó.",
+              "sources": [
+                "3·Q59"
+              ]
+            },
+            {
+              "title": "EFS Infrequent Access chỉ transition theo số ngày không truy cập (tối đa 90 ngày)",
+              "detail": "Không theo tuổi tuyệt đối như \"2 năm\" — mốc tuổi cố định chỉ S3 Lifecycle làm được.",
+              "sources": [
+                "6·Q48"
+              ]
+            },
+            {
+              "title": "FSx for Windows File Server KHÔNG hỗ trợ cross-region replication",
+              "detail": "Cần shared filesystem có thể khôi phục sang Region khác thì phải chọn EFS Standard.",
+              "sources": [
+                "5·Q43"
+              ]
+            },
+            {
+              "title": "EFS chỉ dùng được cho NFS/Linux",
+              "detail": "\"Shared file system\" chung chung rất dễ chọn nhầm EFS cho workload Windows/SMB — trường hợp đó luôn phải là FSx for Windows.",
+              "sources": [
+                "5·Q16,Q36"
+              ]
+            },
+            {
+              "title": "Không thể mount S3 bằng NFS, và không thể mount FSx for Windows bằng iSCSI",
+              "detail": "S3 dùng HTTP REST API (object storage); FSx for Windows dùng SMB. Nhầm giao thức là loại đáp án ngay.",
+              "sources": [
+                "4·Q32"
+              ]
+            },
+            {
+              "title": "AWS Snowball chỉ chọn được S3 bucket làm đích",
+              "detail": "Không thể chọn thẳng một S3 Glacier vault — muốn dữ liệu vào Glacier vẫn phải đổ vào S3 bucket trước rồi Lifecycle chuyển tiếp.",
+              "sources": [
+                "5·Q65"
+              ]
+            },
+            {
+              "title": "SSE mã hóa SAU khi dữ liệu tới S3, không phải trước",
+              "detail": "Đề đòi \"encrypt before uploading/storing\" thì chỉ client-side encryption mới đúng — mọi SSE (kể cả SSE-KMS) đều sai.",
+              "sources": [
+                "2·Q14",
+                "3·Q53"
+              ]
+            },
+            {
+              "title": "Encryption không ngăn được việc xóa object",
+              "detail": "Đề đòi chống xóa nhầm mà chọn \"bật SSE-S3\" là sai — phải là Versioning + MFA Delete.",
+              "sources": [
+                "4·Q36,Q44"
+              ]
+            },
+            {
+              "title": "Governance mode của S3 Object Lock vẫn có thể bị gỡ bởi user đặc quyền",
+              "detail": "Muốn tuyệt đối không ai xóa được (kể cả root) thì phải Compliance mode.",
+              "sources": [
+                "3·Q58"
+              ]
+            },
+            {
+              "title": "Cross-Region Replication của S3 không tự làm website sẵn sàng hơn",
+              "detail": "Phải khai báo origin group thì CloudFront mới biết đường chuyển sang bucket phụ khi origin chính lỗi.",
+              "sources": [
+                "1·Q36"
+              ]
+            },
+            {
+              "title": "Bucket đích cũng phải bật versioning trước khi cấu hình Cross-Region Replication",
+              "detail": "Thiếu versioning ở bucket đích thì dù đúng Region cũng không cấu hình được.",
+              "sources": [
+                "6·Q49"
+              ]
+            },
+            {
+              "title": "Không thể bật encryption trực tiếp trên một RDS instance đang chạy",
+              "detail": "Cũng không tạo được cross-region encrypted read replica từ master chưa mã hóa. Luôn phải qua vòng: snapshot → copy mã hóa → restore DB mới.",
+              "sources": [
+                "1·Q30",
+                "4·Q51",
+                "5·Q64",
+                "6·Q40"
+              ]
+            },
+            {
+              "title": "Mã hóa at-rest (KMS) không phải mã hóa in-transit (SSL/TLS)",
+              "detail": "Đề nói sẵn \"đã mã hóa bằng KMS\" để bạn tưởng xong, nhưng câu hỏi thật sự hỏi về đường truyền.",
+              "sources": [
+                "1·Q18"
+              ]
+            },
+            {
+              "title": "Manual snapshot KHÔNG tự hết hạn",
+              "detail": "Đặt retention chỉ tác động lên automated backup — manual snapshot cần script riêng để tự dọn.",
+              "sources": [
+                "2·Q47"
+              ]
+            },
+            {
+              "title": "Reader endpoint của Aurora chia đều cho mọi replica",
+              "detail": "Muốn nhắm đúng vài replica cụ thể thì phải dùng custom endpoint.",
+              "sources": [
+                "2·Q52"
+              ]
+            },
+            {
+              "title": "CloudTrail và AWS Config dễ bị hoán đổi vai trò",
+              "detail": "CloudTrail ghi API call (ai làm gì); Config theo dõi configuration changes (resource đang cấu hình ra sao). Đảo ngược hai vai trò này là sai ngay.",
+              "sources": [
+                "5·Q13,Q33"
+              ]
+            },
+            {
+              "title": "DAX chỉ tăng tốc DynamoDB, không dùng được với S3",
+              "detail": "Hay bị nhầm khi đề nhắc tới caching cho luồng đọc từ S3 — phải dùng ElastiCache thay vì DAX.",
+              "sources": [
+                "6·Q1"
+              ]
+            },
+            {
+              "title": "Nhầm lẫn hai chiều Redis / Memcached",
+              "detail": "Redis có HA/replication nhưng không multi-thread; Memcached multi-thread nhưng không HA/replication. Chọn sai chiều là mất điểm.",
+              "sources": [
+                "3·Q7",
+                "5·Q9",
+                "6·Q15"
+              ]
+            },
+            {
+              "title": "SQS là pull-based, không phải push-based",
+              "detail": "Đáp án mô tả \"SQS queue pushes messages to back-end\" là sai — consumer luôn phải tự poll để lấy message.",
+              "sources": [
+                "4·Q55"
+              ]
+            },
+            {
+              "title": "SQS không có mức ưu tiên trong cùng một queue",
+              "detail": "Muốn khách trả phí được xử lý trước phải tạo 2 queue riêng, không có \"đặt priority cho message\".",
+              "sources": [
+                "1·Q21"
+              ]
+            },
+            {
+              "title": "Nhầm chiều SNS (push) và SQS (pull)",
+              "detail": "\"Invoke Lambda\", \"gửi notification\" → SNS. \"Poll\", \"durable queue\", \"giữ job chờ xử lý\" → SQS. Bẫy lặp lại rất nhiều lần trong Quiz 4.",
+              "sources": [
+                "4·Q8,Q28,Q45,Q55"
+              ]
+            },
+            {
+              "title": "Kinesis dùng \"shard\" cho hạ tầng, nhưng KCL phân phối theo \"partition key\"",
+              "detail": "Đề hỏi \"one partition/shard cho mỗi asset\" — chọn đúng chữ \"partition\" khi nói về giữ thứ tự dữ liệu theo record, không phải quy mô hạ tầng.",
+              "sources": [
+                "4·Q60"
+              ]
+            },
+            {
+              "title": "VPC peering không bắc cầu",
+              "detail": "A nối B, B nối C thì A vẫn không thấy C — kể cả khi nối qua Transit Gateway peering.",
+              "sources": [
+                "1·Q13"
+              ]
+            },
+            {
+              "title": "Security Group reference chỉ hoạt động trong cùng một Region",
+              "detail": "Muốn cho phép traffic từ app server ở Region khác vào DB phải dùng inbound rule theo dải IP, không thể reference Security Group ID của Region khác.",
+              "sources": [
+                "5·Q40"
+              ]
+            },
+            {
+              "title": "Gateway VPC endpoint chỉ có cho S3 và DynamoDB",
+              "detail": "Dịch vụ khác phải dùng Interface endpoint (PrivateLink). Và luôn cần thêm route — thiếu route thì endpoint tồn tại mà chẳng ai đi qua.",
+              "sources": [
+                "1·Q6,Q39",
+                "3·Q40,Q47",
+                "6·Q58"
+              ]
+            },
+            {
+              "title": "Nhiều kết nối Direct Connect cùng một địa điểm chưa phải bền nhất",
+              "detail": "Phải khác địa điểm mới thật sự tăng độ bền, vì cùng địa điểm vẫn chung rủi ro vật lý.",
+              "sources": [
+                "2·Q12"
+              ]
+            },
+            {
+              "title": "Direct Connect không tự mã hóa",
+              "detail": "Cần mạng riêng đã bảo mật vẫn phải cộng thêm VPN (qua Virtual Private Gateway) nếu yêu cầu mã hóa đường truyền.",
+              "sources": [
+                "3·Q37"
+              ]
+            },
+            {
+              "title": "Direct Connect có lead time lắp đặt dài (thường hơn 1 tháng)",
+              "detail": "Đề cần xong \"trong vòng 1 tháng\" mà chọn thẳng Direct Connect để migrate là sai — phải dùng Snowball trước và VPN tạm.",
+              "sources": [
+                "4·Q31"
+              ]
+            },
+            {
+              "title": "Security Group không có deny rule",
+              "detail": "Chỉ toàn quy tắc allow. Đề nào đòi chặn theo IP/CIDR/quốc gia mà đáp án là \"sửa security group\" đều sai hướng — phải dùng NACL hoặc WAF.",
+              "sources": [
+                "3·Q8",
+                "4·Q39,Q40,Q59"
+              ]
+            },
+            {
+              "title": "CloudFront không nằm trong VPC/subnet nào",
+              "detail": "Đáp án nào nói \"sửa NACL/security group trên CloudFront distribution\" là sai ngay lập tức — khái niệm đó không tồn tại. Chỉ WAF và OAI kiểm soát được truy cập ở tầng này.",
+              "sources": [
+                "4·Q40,Q62"
+              ]
+            },
+            {
+              "title": "AWS WAF chỉ gắn được vào Application Load Balancer",
+              "detail": "Phương án nào đưa Classic Load Balancer hay Network Load Balancer kèm \"enable WAF\" là sai kỹ thuật ngay.",
+              "sources": [
+                "5·Q57"
+              ]
+            },
+            {
+              "title": "AWS Shield chỉ chống DDoS (Layer 3/4), không chống SQL injection/XSS (Layer 7)",
+              "detail": "Vai trò chống tấn công ứng dụng web luôn thuộc về WAF, không phải Shield kể cả Shield Advanced.",
+              "sources": [
+                "5·Q21,Q57"
+              ]
+            },
+            {
+              "title": "OAI chỉ bảo vệ được origin S3, không bảo vệ được origin EC2/ALB",
+              "detail": "Muốn giới hạn truy cập thẳng vào ELB phải dùng security group + tự động cập nhật dải IP CloudFront, không phải OAI.",
+              "sources": [
+                "4·Q62"
+              ]
+            },
+            {
+              "title": "SCP không cấp quyền, chỉ giới hạn quyền tối đa",
+              "detail": "Người dùng vẫn cần IAM policy cho phép thì mới thực sự làm được việc.",
+              "sources": [
+                "1·Q2"
+              ]
+            },
+            {
+              "title": "Cognito User Pool khác Identity Pool",
+              "detail": "Pool đầu lo đăng nhập (xác thực), pool sau mới cấp credential AWS tạm. Identity Pool KHÔNG xác thực người dùng cuối. Bẫy kinh điển, lặp lại nhiều lần.",
+              "sources": [
+                "1·Q39",
+                "5·Q42,Q47"
+              ]
+            },
+            {
+              "title": "AWS RAM không áp dụng cho việc chia sẻ Reserved Instance",
+              "detail": "RAM chỉ dùng cho subnet, Transit Gateway... Chia sẻ RI phải bật RI sharing trong billing preferences.",
+              "sources": [
+                "5·Q45"
+              ]
+            },
+            {
+              "title": "Không thể thao tác EBS snapshot hay AMI qua Amazon S3 API",
+              "detail": "Dù dữ liệu snapshot có lưu trên hạ tầng S3 nội bộ của AWS, luôn phải dùng EC2 API cho việc này.",
+              "sources": [
+                "6·Q11"
+              ]
+            },
+            {
+              "title": "CloudWatch không có sẵn metric bộ nhớ/swap theo mặc định",
+              "detail": "Mọi chỉ số RAM/swap đều bắt buộc phải là custom metric do CloudWatch agent gửi lên.",
+              "sources": [
+                "6·Q47"
+              ]
+            },
+            {
+              "title": "Amazon Athena / QuickSight không phải công cụ ETL",
+              "detail": "Khi đề yêu cầu một \"custom transformation job\" thực thụ chạy trên cloud, dịch vụ đúng là AWS Glue, không phải chỉ dừng ở việc query hay visualize.",
+              "sources": [
+                "5·Q61"
+              ]
+            },
+            {
+              "title": "Thứ tự SCT/DMS khi dùng Snowball Edge dễ bị đảo ngược",
+              "detail": "Phải dùng SCT trích xuất dữ liệu ra Edge device trước, DMS chỉ vào cuộc sau khi dữ liệu đã lên S3 — không phải ngược lại.",
+              "sources": [
+                "4·Q9"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "remember",
+      "navTitle": "Cần nhớ & mẹo học",
+      "title": "Cần nhớ & mẹo để học",
+      "description": "Ba mảnh gộp lại từ cả 6 quiz: con số hay bị hỏi thẳng, từ khóa trong đề trỏ thẳng ra đáp án, và cách đọc đề để không bị dẫn dắt.",
+      "blocks": [
+        {
+          "type": "facts",
+          "title": "Con số hay hỏi thẳng",
+          "rows": [
+            [
+              "35 ngày",
+              "Trần automated backup của RDS"
+            ],
+            [
+              "14 ngày / 256 KB",
+              "Giữ message tối đa &amp; kích thước message tối đa của SQS"
+            ],
+            [
+              "30s / 12 giờ",
+              "Visibility timeout SQS: mặc định / tối đa"
+            ],
+            [
+              "15 phút / 3.008 MB",
+              "Trần thời gian chạy &amp; RAM của một Lambda function"
+            ],
+            [
+              "5 phút / 1 phút",
+              "CloudWatch basic / detailed monitoring"
+            ],
+            [
+              "64.000 IOPS · 50 IOPS/GiB",
+              "Trần io1 trên instance Nitro &amp; tỉ lệ cấp phát tối đa"
+            ],
+            [
+              "3 IOPS/GiB, burst 3.000",
+              "Hiệu năng baseline của gp2"
+            ],
+            [
+              "16 TiB",
+              "Kích thước tối đa một volume EBS"
+            ],
+            [
+              "135.000 IOPS",
+              "Mức cần Instance Store thay vì Provisioned IOPS (HPC tự replicate)"
+            ],
+            [
+              "24h–365 ngày",
+              "Thời gian giữ dữ liệu của Kinesis Data Streams"
+            ],
+            [
+              "1 MB/s vào · 2 MB/s ra",
+              "Thông lượng một shard Kinesis"
+            ],
+            [
+              "5 TB (PUT tối đa 5 GB)",
+              "Kích thước tối đa một object S3"
+            ],
+            [
+              "11 số 9",
+              "Độ bền (durability) của S3"
+            ],
+            [
+              "30 ngày",
+              "Thời gian lưu tối thiểu S3 Standard-IA / One Zone-IA"
+            ],
+            [
+              "128 KB",
+              "Dung lượng tối thiểu tính phí mỗi object trên One Zone-IA"
+            ],
+            [
+              "90 ngày / 180 ngày",
+              "Thời gian lưu tối thiểu Glacier Flexible / Deep Archive"
+            ],
+            [
+              "12 giờ",
+              "Thời gian lấy dữ liệu từ Glacier Deep Archive"
+            ],
+            [
+              "2 AZ",
+              "Số AZ tối thiểu để gọi là High Availability"
+            ],
+            [
+              "15 Aurora Replica",
+              "Số read replica tối đa Aurora hỗ trợ, chia sẻ chung storage"
+            ],
+            [
+              "RPO ~1s / RTO &lt;1 phút",
+              "Mức chỉ Aurora Global Database đạt được cho DR đa Region"
+            ],
+            [
+              "RPO ~15 phút",
+              "Mức RPO điển hình của EFS cross-region replication qua AWS Backup"
+            ],
+            [
+              "6 giờ",
+              "Chu kỳ AWS Config gửi configuration history file"
+            ],
+            [
+              "24 giờ",
+              "Độ trễ dữ liệu billing tối đa trong AWS Budgets"
+            ],
+            [
+              "~1/6 chi phí",
+              "CloudFront Functions rẻ hơn Lambda@Edge khoảng bấy nhiêu lần"
+            ],
+            [
+              "Hai dải /24",
+              "Số dải IPv4 tối đa mang vào (BYOIP) Global Accelerator"
+            ],
+            [
+              "~80 TB / thiết bị",
+              "Dung lượng một Snowball — chia tổng dữ liệu để tính số thiết bị cần"
+            ]
+          ]
+        },
+        {
+          "type": "facts",
+          "title": "Từ khóa trong đề → hướng đáp án",
+          "rows": [
+            [
+              "least operational overhead / minimize management",
+              "Managed hoặc serverless"
+            ],
+            [
+              "cannot be interrupted",
+              "Loại Spot Instance ngay"
+            ],
+            [
+              "static IP, chỉ whitelist 2 IP",
+              "Global Accelerator"
+            ],
+            [
+              "TCP và UDP, đa Region",
+              "Global Accelerator + NLB (không phải CloudFront/ALB)"
+            ],
+            [
+              "DFSR, Windows file server",
+              "FSx for Windows File Server"
+            ],
+            [
+              "NFS, nhiều EC2 mount cùng lúc",
+              "EFS"
+            ],
+            [
+              "đa giao thức SMB + NFS cùng lúc",
+              "FSx for NetApp ONTAP"
+            ],
+            [
+              "giữ đúng thứ tự sự kiện",
+              "Kinesis + partition key, hoặc SQS FIFO"
+            ],
+            [
+              "băng từ vật lý (tape)",
+              "Storage Gateway VTL"
+            ],
+            [
+              "pattern truy cập không đoán được",
+              "S3 Intelligent-Tiering"
+            ],
+            [
+              "granularity 1 phút",
+              "Detailed monitoring"
+            ],
+            [
+              "áp quy định lên nhiều account",
+              "SCP trong Organizations, đặt ở root OU"
+            ],
+            [
+              "cần capacity chắc chắn theo giờ",
+              "On-Demand Capacity Reservation"
+            ],
+            [
+              "credential cho máy ngoài AWS",
+              "IAM Roles Anywhere"
+            ],
+            [
+              "một sự kiện, nhiều nơi nhận",
+              "SNS (pub/sub)"
+            ],
+            [
+              "SaaS bên thứ ba, không qua internet",
+              "PrivateLink"
+            ],
+            [
+              "lift-and-shift VM",
+              "Application Migration Service (MGN)"
+            ],
+            [
+              "decouple, scale độc lập, không mất dữ liệu",
+              "Đặt SQS vào giữa"
+            ],
+            [
+              "message lỗi không được chặn hàng đợi",
+              "Dead-letter queue"
+            ],
+            [
+              "user ở region xa đọc chậm",
+              "Aurora Global Database + read replica"
+            ],
+            [
+              "chạy quá 15 phút",
+              "Loại Lambda"
+            ],
+            [
+              "cache dữ liệu ít thay đổi, giảm tải DB",
+              "ElastiCache"
+            ],
+            [
+              "không được lưu credential dài hạn",
+              "IAM role, không phải access key"
+            ],
+            [
+              "tự động tạo account kèm guardrail",
+              "Control Tower"
+            ],
+            [
+              "chia sẻ subnet giữa các account",
+              "Resource Access Manager (RAM)"
+            ],
+            [
+              "mã hóa TRƯỚC KHI upload",
+              "Client-side encryption"
+            ],
+            [
+              "connection timeout khi Lambda bùng nổ",
+              "RDS Proxy"
+            ],
+            [
+              "báo cáo chỉ chạy trên vài replica cụ thể",
+              "Aurora custom endpoint"
+            ],
+            [
+              "tải chậm đúng đầu giờ làm việc",
+              "Scheduled scaling action"
+            ],
+            [
+              "tăng tốc upload lên S3",
+              "S3 Transfer Acceleration"
+            ],
+            [
+              "lỡ tay xóa snapshot",
+              "Recycle Bin retention rule"
+            ],
+            [
+              "DR nhưng hạ tầng dự phòng không cần chạy",
+              "Pilot light — ASG capacity 0"
+            ],
+            [
+              "SQL thẳng trên dữ liệu ở S3",
+              "Athena"
+            ],
+            [
+              "gom dữ liệu bảo mật nhiều account",
+              "Security Lake"
+            ],
+            [
+              "dữ liệu quá lớn, mạng yếu, không được nghẽn",
+              "Snowball / Snowball Edge"
+            ],
+            [
+              "chặn một dải CIDR cụ thể",
+              "NACL deny rule, số nhỏ hơn"
+            ],
+            [
+              "chặn một IP độc hại cụ thể",
+              "AWS WAF IP match condition"
+            ],
+            [
+              "chặn theo quốc gia (bản quyền)",
+              "CloudFront geo restriction"
+            ],
+            [
+              "DDoS, giảm nhẹ hiệu quả nhất",
+              "AWS WAF rate-based rule"
+            ],
+            [
+              "immutable, ACID, mã hóa at-rest",
+              "Amazon QLDB"
+            ],
+            [
+              "đọc RDS + S3 cho ML tập trung",
+              "AWS Lake Formation"
+            ],
+            [
+              "bất biến, không ai xóa được kể cả root",
+              "S3 Object Lock — compliance mode"
+            ],
+            [
+              "giảm chi phí gọi KMS",
+              "S3 Bucket Key"
+            ],
+            [
+              "containerize, không muốn quản ECS/EC2",
+              "AWS App Runner"
+            ],
+            [
+              "vừa on-premises vừa cloud, cùng cluster",
+              "ECS Anywhere + Fargate"
+            ],
+            [
+              "nhà thầu ngoài, không mở port, phải log",
+              "SSM Session Manager"
+            ],
+            [
+              "vá lỗi mà không rút traffic trước",
+              "SSM Maintenance Windows"
+            ],
+            [
+              "xác thực nhiều account qua AD tập trung",
+              "AD Connector/Directory Service + Identity Center"
+            ],
+            [
+              "chia sẻ RI chưa dùng hết",
+              "Bật RI sharing ở account đã mua, trong Organizations"
+            ],
+            [
+              "clone dữ liệu nhanh, hiệu năng đầy đủ ngay",
+              "EBS fast snapshot restore (FSR)"
+            ],
+            [
+              "multi-threaded in-memory cache",
+              "ElastiCache Memcached (không phải Redis)"
+            ],
+            [
+              "PHI/PII trong S3, tự động phát hiện",
+              "Amazon Macie + EventBridge"
+            ],
+            [
+              "cấp quyền nhiều file/thư mục cùng lúc",
+              "CloudFront signed cookies"
+            ],
+            [
+              "xác thực người dùng cuối (sign-up/in)",
+              "Cognito User Pools (không phải Identity Pools)"
+            ],
+            [
+              "read cực nhiều/giây, latency &lt;5ms, pull từ S3",
+              "ElastiCache for Redis (không phải DAX)"
+            ],
+            [
+              "nhiều EC2 cùng AZ ghi đồng thời 1 volume",
+              "EBS io1/io2 Multi-Attach"
+            ],
+            [
+              "chat real-time, kết nối liên tục",
+              "API Gateway WebSocket API"
+            ],
+            [
+              "query trực tiếp CloudTrail logs bằng SQL",
+              "Amazon Athena"
+            ],
+            [
+              "HPC, dữ liệu từ Snowball, cần latency thấp",
+              "Import vào S3 trước rồi FSx for Lustre"
+            ],
+            [
+              "duy trì % CPU cố định liên tục theo tải",
+              "Target tracking scaling policy"
+            ],
+            [
+              "biết trước lịch tải tăng",
+              "Scheduled scaling policy"
+            ],
+            [
+              "MQTT / giao thức chuẩn công nghiệp, không sửa code",
+              "Amazon MQ"
+            ],
+            [
+              "GraphQL, single entry point",
+              "AWS AppSync"
+            ]
+          ]
+        },
+        {
+          "type": "tips",
+          "title": "Cách đọc đề — theo đúng thứ tự nên làm",
+          "items": [
+            "<b>Đọc câu hỏi cuối cùng trước, rồi mới đọc tình huống.</b> Biết trước đề hỏi chi phí, hiệu năng hay công vận hành sẽ đọc đoạn mô tả nhanh hơn nhiều và không bị dẫn dắt bởi chi tiết thừa.",
+            "<b>Khoanh tròn từ định lượng: MOST, LEAST, cost-effective, operational overhead.</b> Thường có nhiều đáp án chạy được về mặt kỹ thuật, chỉ một cái thỏa đúng tính từ đó — đây là nguồn mất điểm lớn nhất.",
+            "<b>\"Least operational overhead\" gần như luôn dẫn tới managed hoặc serverless.</b> Thấy đáp án nào bắt tự cài, tự vá, tự scale máy chủ thì loại trước. Bậc thang chung: tự quản trên EC2 → RDS/ECS → Aurora/Fargate → Serverless/App Runner/Lambda.",
+            "<b>Loại trừ bằng một điều kiện cứng.</b> Thường chỉ cần một chi tiết là gạch được 2–3 đáp án: chạy quá 15 phút thì Lambda ra, không được gián đoạn thì Spot ra, cần SMB thì EFS ra, cần thứ tự thì SQS Standard ra.",
+            "<b>\"Select TWO/THREE\" phần lớn là các bước bổ trợ của CÙNG một giải pháp, không phải lựa chọn độc lập.</b> Ví dụ: endpoint phải đi kèm route, SCP phải đi kèm tag policy, user pool phải đi kèm identity pool, copy AMI phải đi kèm launch instance. Nếu 2 đáp án bạn chọn làm cùng một việc thì gần như chắc chắn sai một cái — nhưng cũng có đề dùng \"Select TWO\" cho hai giải pháp <i>độc lập</i> cùng thỏa một bài toán (ví dụ VPC peering HOẶC PrivateLink), nên luôn đọc kỹ ngữ cảnh.",
+            "<b>Cảnh giác đáp án đúng nhưng thừa.</b> Đề hỏi least privilege mà đáp án cấp FullAccess, hoặc hỏi giải pháp vài ngày mà đáp án đòi viết lại kiến trúc — đúng kỹ thuật nhưng sai yêu cầu. \"Không rearchitect\" / \"minimal configuration effort\" là ràng buộc cứng, không phải gợi ý.",
+            "<b>Đề đã cho sẵn thứ gì thì thứ đó thường là một phần đáp án.</b> Tình huống nói \"đã có S3 event notification gửi vào SQS\" thì đáp án xoay quanh SQS, không phải thay bằng Kinesis. Ngược lại, câu chữ tưởng như thừa (\"dữ liệu đã nhân bản sang instance khác\", \"hạ tầng DR không cần hoạt động\") thường chính là chìa khóa tháo gỡ ràng buộc.",
+            "<b>Chú ý giới từ chỉ thời điểm.</b> \"Mã hóa BEFORE upload\" khác hẳn \"mã hóa AT REST\" — một chữ đổi cả đáp án.",
+            "<b>Với câu chính sách IAM/JSON dài: đọc Condition trước Action.</b> Không khớp điều kiện thì cả statement coi như không tồn tại; Deny luôn thắng Allow khi cả hai cùng khớp. Đừng dịch xuôi từ trên xuống — tự hỏi \"muốn Allow xảy ra cần đúng điều kiện gì\" trước, rồi kiểm tra có Deny nào cắt ngang không.",
+            "<b>Phân biệt CloudTrail và AWS Config theo đúng chiều.</b> CloudTrail trả lời \"ai gọi API gì, khi nào, từ IP nào\"; Config trả lời \"resource đang cấu hình ra sao, có đổi so với trước không\". Nhầm chiều là sai ngay lập tức.",
+            "<b>Khi đề có DR: định vị RTO/RPO cụ thể trước khi chọn chiến lược.</b> Số càng nhỏ (RPO tính bằng giây/phút, RTO dưới 1 giờ) thì càng gần active-active/warm standby; số lớn (giờ/ngày) mới cân nhắc backup &amp; restore hay pilot light.",
+            "<b>Khi đề liệt kê nhiều ràng buộc, tìm ràng buộc hiếm/khó thỏa nhất trước.</b> Thường chỉ đúng một tổ hợp dịch vụ thỏa hết mọi điều kiện — tìm điều kiện hiếm sẽ loại được gần hết đáp án nhiễu ngay lập tức.",
+            "<b>Đừng chọn đáp án chỉ vì nó nghe hiện đại/hoành tráng hơn.</b> Kinesis không phải lúc nào cũng hơn SQS; Lambda không phải lúc nào cũng hơn EC2; AMI + Auto Scaling group nhiều khi thắng cả việc viết lại thành container. Bám đúng ràng buộc đề nêu, không phải trực giác \"cái nào nghe pro hơn\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gloss",
+      "title": "Viết tắt & thuật ngữ",
+      "description": "Phần phụ lục — tra nhanh khi gặp một chữ viết tắt lạ trong đề. Gộp từ danh sách gốc dùng chung cho toàn bộ 6 quiz.",
+      "blocks": [
+        {
+          "type": "glossary",
+          "title": "Điện toán & container",
+          "items": [
+            {
+              "term": "EC2",
+              "name": "Elastic Compute Cloud.",
+              "meaning": "Máy chủ ảo, đơn vị điện toán cơ bản nhất."
+            },
+            {
+              "term": "AMI",
+              "name": "Amazon Machine Image.",
+              "meaning": "\"Bản chụp\" một máy EC2 để tạo lại nhiều bản giống hệt."
+            },
+            {
+              "term": "ASG",
+              "name": "Auto Scaling Group.",
+              "meaning": "Nhóm EC2 tự thêm/bớt máy theo tải."
+            },
+            {
+              "term": "ECS",
+              "name": "Elastic Container Service.",
+              "meaning": "Dịch vụ chạy container riêng của AWS."
+            },
+            {
+              "term": "EKS",
+              "name": "Elastic Kubernetes Service.",
+              "meaning": "Kubernetes được AWS quản lý."
+            },
+            {
+              "term": "CNI",
+              "name": "Container Network Interface.",
+              "meaning": "Plugin mạng cho Kubernetes."
+            },
+            {
+              "term": "IRSA",
+              "name": "IAM Roles for Service Accounts.",
+              "meaning": "Gắn IAM role riêng theo service account trong EKS."
+            },
+            {
+              "term": "HPC",
+              "name": "High Performance Computing.",
+              "meaning": "Tính toán hiệu năng cao."
+            },
+            {
+              "term": "EFA",
+              "name": "Elastic Fabric Adapter.",
+              "meaning": "Card mạng ảo tốc độ cực cao cho HPC/ML."
+            },
+            {
+              "term": "SaaS",
+              "name": "Software as a Service.",
+              "meaning": "Phần mềm dùng ngay dưới dạng dịch vụ."
+            },
+            {
+              "term": "MGN",
+              "name": "Application Migration Service.",
+              "meaning": "Di trú máy chủ kiểu lift-and-shift."
+            },
+            {
+              "term": "VM",
+              "name": "Virtual Machine.",
+              "meaning": "Máy ảo."
+            }
+          ]
+        },
+        {
+          "type": "glossary",
+          "title": "Lưu trữ",
+          "items": [
+            {
+              "term": "S3",
+              "name": "Simple Storage Service.",
+              "meaning": "Kho lưu trữ object."
+            },
+            {
+              "term": "EBS",
+              "name": "Elastic Block Store.",
+              "meaning": "Ổ đĩa ảo gắn vào một EC2."
+            },
+            {
+              "term": "EFS",
+              "name": "Elastic File System.",
+              "meaning": "Hệ thống file dùng chung, nhiều EC2 mount cùng lúc."
+            },
+            {
+              "term": "FSx",
+              "name": "(tên thương hiệu).",
+              "meaning": "Họ dịch vụ hệ thống file quản lý: Windows File Server, Lustre, ONTAP."
+            },
+            {
+              "term": "NFS",
+              "name": "Network File System.",
+              "meaning": "Giao thức chia sẻ file chuẩn Linux/Unix."
+            },
+            {
+              "term": "SMB",
+              "name": "Server Message Block.",
+              "meaning": "Giao thức chia sẻ file của Windows."
+            },
+            {
+              "term": "DFS/DFSR",
+              "name": "Distributed File System (Replication).",
+              "meaning": "Cơ chế nhân bản file share của Windows Server."
+            },
+            {
+              "term": "NAS",
+              "name": "Network Attached Storage.",
+              "meaning": "Thiết bị lưu trữ file chia sẻ qua mạng, thường on-premises."
+            },
+            {
+              "term": "IOPS",
+              "name": "Input/Output Operations Per Second.",
+              "meaning": "Thước đo hiệu năng ổ đĩa."
+            },
+            {
+              "term": "VTL",
+              "name": "Virtual Tape Library.",
+              "meaning": "Storage Gateway giả lập băng từ vật lý."
+            },
+            {
+              "term": "POSIX",
+              "name": "Portable OS Interface.",
+              "meaning": "Chuẩn giao diện Unix mà EFS tuân theo."
+            },
+            {
+              "term": "DLM",
+              "name": "Data Lifecycle Manager.",
+              "meaning": "Tự động tạo/xóa EBS snapshot theo lịch."
+            },
+            {
+              "term": "WORM",
+              "name": "Write Once, Read Many.",
+              "meaning": "Đặc tính của S3 Object Lock."
+            },
+            {
+              "term": "HDD/SSD",
+              "name": "Ổ cứng cơ / thể rắn.",
+              "meaning": "Quyết định loại EBS."
+            },
+            {
+              "term": "HDFS",
+              "name": "Hadoop Distributed File System.",
+              "meaning": "Hệ thống file phân tán của Hadoop."
+            }
+          ]
+        },
+        {
+          "type": "glossary",
+          "title": "Mạng",
+          "items": [
+            {
+              "term": "VPC",
+              "name": "Virtual Private Cloud.",
+              "meaning": "Mạng riêng ảo."
+            },
+            {
+              "term": "AZ",
+              "name": "Availability Zone.",
+              "meaning": "Một trung tâm dữ liệu vật lý riêng biệt."
+            },
+            {
+              "term": "NAT",
+              "name": "Network Address Translation.",
+              "meaning": "Cho subnet riêng tư ra internet mà không lộ IP thật."
+            },
+            {
+              "term": "CIDR",
+              "name": "Classless Inter-Domain Routing.",
+              "meaning": "Cách viết dải IP, vd. 10.0.0.0/16."
+            },
+            {
+              "term": "ENI",
+              "name": "Elastic Network Interface.",
+              "meaning": "Card mạng ảo gắn vào EC2."
+            },
+            {
+              "term": "NACL",
+              "name": "Network Access Control List.",
+              "meaning": "Tường lửa cấp subnet, stateless."
+            },
+            {
+              "term": "SG",
+              "name": "Security Group.",
+              "meaning": "Tường lửa cấp instance, stateful."
+            },
+            {
+              "term": "ALB/NLB/GWLB",
+              "name": "Application/Network/Gateway Load Balancer.",
+              "meaning": "Layer 7 / Layer 4 / Layer 3."
+            },
+            {
+              "term": "VPN",
+              "name": "Virtual Private Network.",
+              "meaning": "Đường hầm mã hóa qua internet công cộng."
+            },
+            {
+              "term": "DX",
+              "name": "Direct Connect.",
+              "meaning": "Đường truyền vật lý riêng nối on-premises với AWS."
+            },
+            {
+              "term": "VIF",
+              "name": "Virtual Interface.",
+              "meaning": "Giao diện ảo trên một kết nối Direct Connect."
+            },
+            {
+              "term": "BGP",
+              "name": "Border Gateway Protocol.",
+              "meaning": "Giao thức định tuyến dùng với DX/VPN."
+            },
+            {
+              "term": "CDN",
+              "name": "Content Delivery Network.",
+              "meaning": "Mạng phân phối nội dung nhiều điểm gần người dùng."
+            },
+            {
+              "term": "SSL/TLS",
+              "name": "Secure Sockets Layer / Transport Layer Security.",
+              "meaning": "Giao thức mã hóa đường truyền."
+            },
+            {
+              "term": "WAF",
+              "name": "Web Application Firewall.",
+              "meaning": "Tường lửa lọc traffic web theo luật."
+            },
+            {
+              "term": "VGW",
+              "name": "Virtual Private Gateway.",
+              "meaning": "Cổng VPN phía AWS."
+            }
+          ]
+        },
+        {
+          "type": "glossary",
+          "title": "Bảo mật & danh tính",
+          "items": [
+            {
+              "term": "IAM",
+              "name": "Identity and Access Management.",
+              "meaning": "Hệ thống quản lý user, role, quyền hạn."
+            },
+            {
+              "term": "KMS",
+              "name": "Key Management Service.",
+              "meaning": "Dịch vụ quản lý khóa mã hóa."
+            },
+            {
+              "term": "SSE",
+              "name": "Server-Side Encryption.",
+              "meaning": "Mã hóa phía server, tự động khi ghi vào S3."
+            },
+            {
+              "term": "CSE",
+              "name": "Client-Side Encryption.",
+              "meaning": "Mã hóa ngay tại máy khách trước khi gửi đi."
+            },
+            {
+              "term": "AD",
+              "name": "Active Directory.",
+              "meaning": "Dịch vụ thư mục xác thực của Microsoft."
+            },
+            {
+              "term": "STS",
+              "name": "Security Token Service.",
+              "meaning": "Cấp credential AWS tạm thời."
+            },
+            {
+              "term": "OIDC",
+              "name": "OpenID Connect.",
+              "meaning": "Giao thức xác thực dựa trên OAuth 2.0."
+            },
+            {
+              "term": "SCP",
+              "name": "Service Control Policy.",
+              "meaning": "Chính sách giới hạn quyền tối đa cho AWS Organization."
+            },
+            {
+              "term": "OU",
+              "name": "Organizational Unit.",
+              "meaning": "Đơn vị tổ chức trong AWS Organizations."
+            },
+            {
+              "term": "OCSF",
+              "name": "Open Cybersecurity Schema Framework.",
+              "meaning": "Chuẩn dữ liệu bảo mật mà Security Lake dùng."
+            },
+            {
+              "term": "OCSP",
+              "name": "Online Certificate Status Protocol.",
+              "meaning": "Kiểm tra chứng chỉ SSL còn hiệu lực."
+            },
+            {
+              "term": "RBAC",
+              "name": "Role-Based Access Control.",
+              "meaning": "Phân quyền theo vai trò, dùng nhiều trong Kubernetes."
+            },
+            {
+              "term": "CN",
+              "name": "Common Name.",
+              "meaning": "Trường tên miền trong chứng chỉ SSL."
+            }
+          ]
+        },
+        {
+          "type": "glossary",
+          "title": "Cơ sở dữ liệu, serverless & xử lý dữ liệu",
+          "items": [
+            {
+              "term": "RDS",
+              "name": "Relational Database Service.",
+              "meaning": "Database quan hệ được quản lý."
+            },
+            {
+              "term": "DMS",
+              "name": "Database Migration Service.",
+              "meaning": "Di trú database, downtime tối thiểu."
+            },
+            {
+              "term": "SCT",
+              "name": "Schema Conversion Tool.",
+              "meaning": "Đi kèm DMS khi đổi engine."
+            },
+            {
+              "term": "DAX",
+              "name": "DynamoDB Accelerator.",
+              "meaning": "Cache trong bộ nhớ đặt trước DynamoDB."
+            },
+            {
+              "term": "PITR",
+              "name": "Point-In-Time Recovery.",
+              "meaning": "Khôi phục database về một thời điểm bất kỳ."
+            },
+            {
+              "term": "SQS",
+              "name": "Simple Queue Service.",
+              "meaning": "Hàng đợi message."
+            },
+            {
+              "term": "SNS",
+              "name": "Simple Notification Service.",
+              "meaning": "Dịch vụ pub/sub."
+            },
+            {
+              "term": "FIFO",
+              "name": "First In, First Out.",
+              "meaning": "Loại hàng đợi giữ đúng thứ tự."
+            },
+            {
+              "term": "DLQ",
+              "name": "Dead-Letter Queue.",
+              "meaning": "Hàng đợi hứng message lỗi."
+            },
+            {
+              "term": "MSK",
+              "name": "Managed Streaming for Kafka.",
+              "meaning": "Apache Kafka được AWS quản lý."
+            },
+            {
+              "term": "KCL",
+              "name": "Kinesis Client Library.",
+              "meaning": "Thư viện đọc dữ liệu từ Kinesis Data Streams."
+            },
+            {
+              "term": "ETL",
+              "name": "Extract, Transform, Load.",
+              "meaning": "Quy trình mà AWS Glue thực hiện."
+            },
+            {
+              "term": "EMR",
+              "name": "Elastic MapReduce.",
+              "meaning": "Dịch vụ Hadoop/Spark được quản lý."
+            },
+            {
+              "term": "CRON",
+              "name": "(chronos).",
+              "meaning": "Định dạng lịch chạy dùng trong EventBridge Scheduler."
+            },
+            {
+              "term": "RAID",
+              "name": "Redundant Array of Independent Disks.",
+              "meaning": "Ghép nhiều ổ đĩa để tăng tốc/độ bền."
+            },
+            {
+              "term": "BLOB",
+              "name": "Binary Large Object.",
+              "meaning": "Dữ liệu nhị phân lớn lưu trong một cột database."
+            }
+          ]
+        },
+        {
+          "type": "glossary",
+          "title": "Vận hành, chi phí & khác",
+          "items": [
+            {
+              "term": "RAM (AWS)",
+              "name": "Resource Access Manager.",
+              "meaning": "Chia sẻ subnet/Transit Gateway giữa account — khác nghĩa bộ nhớ."
+            },
+            {
+              "term": "GiB/TiB",
+              "name": "Gibibyte/Tebibyte.",
+              "meaning": "Đơn vị nhị phân (2³⁰, 2⁴⁰) AWS hay dùng cho ổ đĩa, khác GB/TB thập phân."
+            },
+            {
+              "term": "TTL",
+              "name": "Time To Live.",
+              "meaning": "Thời gian bản ghi còn hiệu lực (cache DNS, tự xóa item DynamoDB)."
+            },
+            {
+              "term": "IA",
+              "name": "Infrequent Access.",
+              "meaning": "Tầng lưu trữ S3 cho dữ liệu ít truy cập."
+            },
+            {
+              "term": "CRR",
+              "name": "Cross-Region Replication.",
+              "meaning": "Nhân bản dữ liệu S3 sang Region khác."
+            },
+            {
+              "term": "DR",
+              "name": "Disaster Recovery.",
+              "meaning": "Khôi phục sau thảm họa."
+            },
+            {
+              "term": "RTO",
+              "name": "Recovery Time Objective.",
+              "meaning": "Thời gian tối đa chấp nhận để khôi phục."
+            },
+            {
+              "term": "RPO",
+              "name": "Recovery Point Objective.",
+              "meaning": "Lượng dữ liệu tối đa chấp nhận mất."
+            },
+            {
+              "term": "HA",
+              "name": "High Availability.",
+              "meaning": "Tính sẵn sàng cao."
+            },
+            {
+              "term": "IMDS",
+              "name": "Instance Metadata Service.",
+              "meaning": "Dịch vụ nội bộ cho EC2 tự truy vấn thông tin."
+            },
+            {
+              "term": "PHI/PII",
+              "name": "Protected Health / Personally Identifiable Information.",
+              "meaning": "Dữ liệu nhạy cảm Macie phát hiện."
+            },
+            {
+              "term": "SAA",
+              "name": "Solutions Architect Associate.",
+              "meaning": "Chứng chỉ AWS mà bộ quiz này ôn luyện."
+            },
+            {
+              "term": "MPI",
+              "name": "Message Passing Interface.",
+              "meaning": "Giao thức giao tiếp giữa node trong HPC tightly-coupled."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Tổng hợp từ phần \"Kiến thức cần nhớ\" của Quiz 1 đến Quiz 6."
+}

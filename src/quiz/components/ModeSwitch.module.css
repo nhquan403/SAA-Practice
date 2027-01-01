@@ -1,0 +1,61 @@
+.switch {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.5);
+}
+
+.switch button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--fast);
+}
+
+.switch button:hover {
+  background: rgb(255 255 255 / 0.6);
+}
+
+.switch [aria-pressed='true'],
+.switch [aria-pressed='true']:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* Here it sits in the question list, on a card instead of the color field. */
+@media (max-width: 760px), (max-height: 500px) {
+  .switch {
+    background: var(--fill);
+  }
+
+  .switch button {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  .switch button:hover {
+    background: var(--border);
+  }
+
+  .switch [aria-pressed='true'],
+  .switch [aria-pressed='true']:hover {
+    background: var(--solid);
+    color: var(--solid-text);
+  }
+}
+
+@media (max-width: 360px) {
+  .switch svg {
+    display: none;
+  }
+}

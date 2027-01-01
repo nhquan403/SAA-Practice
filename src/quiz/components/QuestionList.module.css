@@ -1,0 +1,145 @@
+.list {
+  position: fixed;
+  inset: calc(var(--header-height) + 8px) max(32px, calc((100% - 1296px) / 2)) auto auto;
+  width: 460px;
+  max-height: calc(100dvh - var(--header-height) - 32px);
+  padding: 26px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-high);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.list:popover-open {
+  animation: drop-in 0.35s var(--glide);
+}
+
+.list::backdrop {
+  background: transparent;
+}
+
+.list header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.list h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.list header span {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The bar at the top shows the score, and the heading the mode switch, except
+   on phones. */
+.score,
+.controls {
+  display: none;
+}
+
+.list ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 8px;
+  margin: 16px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.list li button {
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--text-soft);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.list li button:hover {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.list li [data-status='answered'] {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.list li [data-status='correct'] {
+  background: var(--good-vivid);
+  color: var(--ink);
+}
+
+.list li [data-status='wrong'] {
+  background: var(--bad-vivid);
+  color: var(--ink);
+  text-decoration: line-through;
+}
+
+.list li [aria-current] {
+  outline: 3px solid var(--text);
+  outline-offset: 1px;
+}
+
+.view {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: var(--accent-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+}
+
+/* Phones: a sheet over the dock, opened from there. */
+@media (max-width: 760px), (max-height: 500px) {
+  .list {
+    inset: auto 8px calc(8px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    max-height: 75dvh;
+    padding: 22px 18px;
+  }
+
+  .list::backdrop {
+    background: rgb(23 19 31 / 0.35);
+  }
+
+  .list h2 {
+    font-size: 18px;
+  }
+
+  .score {
+    display: block;
+    color: var(--text-soft);
+    font-size: 14px;
+  }
+
+  .controls {
+    display: block;
+    margin-top: 12px;
+  }
+
+  .list li button {
+    font-size: 14px;
+  }
+}
