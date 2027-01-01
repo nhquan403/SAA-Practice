@@ -1,57 +1,112 @@
 .card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  align-content: start;
+  gap: 18px;
+  padding: 36px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
-.meta {
+.header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
+  min-height: 44px;
   color: var(--text-muted);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.meta strong {
+.header strong {
   color: var(--text);
-  font-size: 17px;
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.number {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+
+.header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  margin: 0 -10px 0 auto;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--text-soft);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.header button:hover {
+  background: var(--accent-tint);
+  color: var(--accent-text);
 }
 
 .hint {
-  padding: 2px 10px;
+  justify-self: start;
+  padding: 4px 12px;
   border-radius: 999px;
-  background: var(--accent-tint);
-  color: var(--accent-text);
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 13px;
   font-weight: 600;
 }
 
 .text {
-  font-size: 17px;
+  font-size: 18px;
+  font-weight: 500;
 }
 
 .options {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  align-content: start;
+  gap: 12px;
+}
+
+/* Wide screens read like an open book: question left, answers right. */
+@media (min-width: 1060px) and (min-height: 501px) {
+  [data-view='focus'] .card {
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: 48px;
+    min-height: 420px;
+    padding: 34px 36px 36px 44px;
+  }
+
+  [data-view='focus'] .card > * {
+    grid-column: 1;
+  }
+
+  [data-view='focus'] .options {
+    grid-row: 1 / span 4;
+    grid-column: 2;
+  }
 }
 
 .option {
   position: relative;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: 12px;
-  min-height: 56px;
-  padding: 12px 16px 12px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--border);
-  font-size: 15px;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 16px;
+  min-height: 68px;
+  padding: 13px 20px 13px 14px;
+  border-radius: 20px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 2px transparent;
   cursor: pointer;
   transition:
     background-color var(--fast),
-    box-shadow var(--fast);
+    box-shadow var(--fast),
+    transform var(--spring);
 }
 
 /* The whole row is the control; the input itself stays for keyboards and
@@ -74,7 +129,7 @@
 
 .option:has(:focus-visible) {
   outline: 3px solid var(--text);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .option > span:last-child {
@@ -85,94 +140,132 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--fill);
-  color: var(--text-soft);
-  font-weight: 700;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--surface);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  transition:
+    background-color var(--fast),
+    transform var(--spring);
+}
+
+/* Several answers allowed: square tiles, as checkboxes are. */
+.options[data-multiple='true'] .letter {
+  border-radius: 13px;
 }
 
 .letter i {
   position: absolute;
-  top: -7px;
-  right: -7px;
+  top: -6px;
+  right: -6px;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--text);
-  color: var(--bg);
+  background: #fff;
+  color: var(--ink);
 }
 
 @media (hover: hover) {
   .option:hover:not(:has(:checked, :disabled), [data-mark]) {
-    box-shadow: inset 0 0 0 2px var(--control-border);
+    box-shadow: inset 0 0 0 2px var(--accent);
+    transform: translateX(6px);
   }
 }
 
 .option:has(:checked) {
   background: var(--accent-tint);
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 3px var(--accent);
 }
 
 .option:has(:checked) .letter {
   background: var(--accent);
   color: var(--ink);
+  transform: scale(1.08) rotate(-6deg);
 }
 
+/* Graded: a tick or cross joins the color, so the result never rests on color
+   alone. */
 .option[data-mark='correct'] {
   background: var(--good-tint);
-  box-shadow: inset 0 0 0 2px var(--good-border);
+  box-shadow: inset 0 0 0 3px var(--good-border);
 }
 
 .option[data-mark='correct'] .letter {
   background: var(--good-vivid);
   color: var(--ink);
+  transform: none;
 }
 
 .option[data-mark='wrong'] {
   background: var(--bad-tint);
-  box-shadow: inset 0 0 0 2px var(--bad-border);
+  box-shadow: inset 0 0 0 3px var(--bad-border);
 }
 
 .option[data-mark='wrong'] .letter {
   background: var(--bad-vivid);
   color: var(--ink);
+  transform: none;
 }
 
-.explain {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 8px;
-  min-height: 44px;
-  margin-left: -12px;
-  padding: 0 12px;
-  border-radius: 12px;
-  color: var(--text-soft);
-  font-size: 15px;
-  font-weight: 600;
+[data-motion='graded'] .option[data-mark='correct'] .letter {
+  animation: pop 0.5s var(--glide);
 }
 
-.explain:hover {
-  background: var(--accent-tint);
-  color: var(--accent-text);
+[data-motion='graded'] .option[data-mark='wrong'] {
+  animation: shake 0.4s ease-out;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4) rotate(-40deg);
+  }
+
+  60% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
 }
 
 @media (max-width: 760px), (max-height: 500px) {
   .card {
     gap: 12px;
+    padding: 14px 16px;
+    border-radius: 0 0 24px 24px;
+    box-shadow: none;
   }
 
-  /* The topic is the first thing to give up room for the question. */
+  /* Number and tools go below the answers, the topic gives up its room. */
+  [data-view='focus'] .header {
+    order: 1;
+  }
+
   .topic {
     display: none;
   }
 
+  [data-view='list'] .card {
+    border-radius: 24px;
+  }
+
   .text {
     font-size: 15px;
+    line-height: 1.55;
   }
 
   .options {
@@ -183,22 +276,28 @@
     grid-template-columns: 28px minmax(0, 1fr);
     gap: 10px;
     min-height: 46px;
-    padding: 9px 12px 9px 10px;
+    padding: 9px 12px 9px 9px;
+    border-radius: 16px;
     font-size: 14px;
+    line-height: 1.5;
   }
 
   .letter {
     width: 28px;
     height: 28px;
-    font-size: 13px;
+    font-size: 14px;
+  }
+
+  .options[data-multiple='true'] .letter {
+    border-radius: 10px;
   }
 
   .letter i {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
   }
 
-  .explain {
+  .header button {
     font-size: 14px;
   }
 }

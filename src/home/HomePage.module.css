@@ -1,36 +1,55 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  max-width: 808px;
-  margin: 0 auto;
-  padding: 32px 24px 48px;
+  gap: 28px;
+  min-height: 100dvh;
+  padding: 32px max(32px, calc((100% - 1480px) / 2));
 }
 
 .header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
+  gap: 32px;
 }
 
 .header h1 {
-  font-size: 30px;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: clamp(52px, 8.6vw, 132px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px 16px;
+  padding-bottom: 10px;
+}
+
+.side p {
+  color: var(--text-soft);
+}
+
+.side p strong {
+  color: var(--text);
 }
 
 .resume {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 22px;
-  border-radius: 18px;
-  background: var(--accent);
-  color: var(--ink);
-  font-size: 17px;
+  gap: 20px;
+  min-height: 64px;
+  padding: 10px 14px 10px 28px;
+  border-radius: 999px;
+  background: var(--solid);
+  color: var(--solid-text);
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.35;
   text-decoration: none;
 }
 
@@ -40,163 +59,293 @@
   font-weight: 500;
 }
 
-.exams {
+.resume i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  transition: transform var(--spring);
+}
+
+.resume:hover i {
+  transform: translateX(4px) scale(1.08);
+}
+
+/* ── Posters: the first two share a row, 7 to 5; the rest go three to a row,
+   widened where the last row would leave a gap. ── */
+.posters {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: minmax(300px, 1fr);
+  gap: 18px;
+}
+
+.poster {
+  position: relative;
+  display: flex;
+  grid-column: span 4;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 30px;
+  border-radius: 36px;
+  background: var(--accent);
+  color: var(--ink);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  animation: poster-in 0.7s var(--glide) calc(var(--position) * 70ms) backwards;
+  transition: transform var(--spring);
+}
+
+.poster:nth-child(1) {
+  grid-column: span 7;
+}
+
+.poster:nth-child(2) {
+  grid-column: span 5;
+}
+
+.poster:only-child,
+.poster:nth-child(3n):last-child {
+  grid-column: span 12;
+}
+
+.poster:nth-child(3n):nth-last-child(2),
+.poster:nth-child(3n + 1):last-child:not(:only-child) {
+  grid-column: span 6;
+}
+
+.poster:has(h2 a:hover) {
+  transform: scale(1.012);
+}
+
+.poster:has(h2 a:focus-visible) {
+  outline: 4px solid var(--text);
+  outline-offset: 3px;
+}
+
+.poster img {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  height: 100%;
+  max-width: 55%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+
+.poster h2 {
+  max-width: 60%;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 7cqi, 88px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.poster h2 a {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.poster h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Above the link that covers the poster, but not blocking it between rings. */
+.poster ul {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.exams button {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 2px solid var(--border);
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.exams button:hover {
-  border-color: var(--accent);
-}
-
-.exams [aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--ink);
-}
-
-.exam {
-  padding: 24px;
-  border-radius: 24px;
-  background: var(--accent-tint);
-}
-
-.exam header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-  padding: 0 4px;
-}
-
-.exam h2 {
-  font-size: 22px;
-  line-height: 1.3;
-}
-
-.exam p {
-  color: var(--text-soft);
-}
-
-.exam img {
-  flex: none;
-  width: 84px;
-  height: 84px;
-}
-
-.exam ul {
-  display: grid;
-  gap: 8px;
   padding: 0;
   list-style: none;
+  pointer-events: none;
 }
 
-.exam li a {
+.poster li a {
+  pointer-events: auto;
+}
+
+/* The ring fills clockwise with the share of questions answered. */
+.ring {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ink) calc(var(--done) * 1turn), #fff 0);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--spring);
+}
+
+.ring span {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.reference {
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 58px;
-  padding: 8px 20px;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text-soft);
-  font-size: 15px;
-  text-decoration: none;
-  transition: box-shadow var(--fast);
-}
-
-.exam li a:hover {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-
-.exam li strong {
-  flex: 1 1 76px;
-  min-width: 0;
-  color: var(--text);
-  font-size: 16px;
+  gap: 8px;
+  height: 54px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
   font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--spring);
 }
 
-.exam li a > span:last-child {
-  flex: none;
-  min-width: 84px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.ring:hover,
+.reference:hover {
+  transform: translateY(-5px);
 }
 
-
-.meter {
-  flex: 5 1 90px;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--border);
-  overflow: hidden;
+.poster li :focus-visible {
+  outline-color: var(--ink);
 }
 
-.meter i {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: var(--accent);
+/* Narrower posters: the picture ends above the rings, so neither covers the other. */
+@container (max-width: 780px) {
+  .poster img {
+    height: calc(100% - 96px);
+  }
+
+  .reference {
+    justify-content: center;
+    width: 54px;
+    padding: 0;
+  }
+
+  .reference span {
+    display: none;
+  }
+}
+
+@keyframes poster-in {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(0.96);
+  }
+}
+
+@media (max-width: 1100px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .side {
+    justify-content: flex-start;
+  }
+
+  .posters {
+    flex: none;
+    grid-template-columns: 1fr;
+    grid-auto-rows: minmax(320px, auto);
+  }
+
+  .poster:nth-child(n) {
+    grid-column: auto;
+  }
 }
 
 @media (max-width: 760px) {
   .page {
-    gap: 14px;
-    padding: 16px 14px 32px;
+    gap: 20px;
+    padding: 18px 14px 28px;
+  }
+
+  .header {
+    position: relative;
+    align-items: stretch;
   }
 
   .header h1 {
-    font-size: 22px;
+    max-width: 78%;
+    font-size: 40px;
+    text-wrap: balance;
+    white-space: normal;
+  }
+
+  .side {
+    padding: 0;
+  }
+
+  .side button {
+    position: absolute;
+    top: 0;
+    right: 0;
   }
 
   .resume {
-    padding: 12px 16px;
-    font-size: 15px;
+    justify-content: space-between;
+    width: 100%;
   }
 
-  .exam {
-    padding: 16px 12px 12px;
-    border-radius: 20px;
+  .posters {
+    grid-auto-rows: minmax(250px, auto);
+    gap: 12px;
   }
 
-  .exam header {
-    margin-bottom: 12px;
-    font-size: 14px;
+  .poster:only-child {
+    min-height: 320px;
   }
 
-  .exam h2 {
-    font-size: 18px;
+  .poster {
+    padding: 22px;
+    border-radius: 30px;
   }
 
-  .exam img {
-    width: 60px;
-    height: 60px;
+  .poster h2 {
+    font-size: 28px;
   }
 
-  .exam li a {
-    gap: 10px;
-    min-height: 50px;
-    padding: 6px 14px;
-    font-size: 14px;
+  .poster img {
+    top: 12px;
+    right: -6px;
+    height: calc(100% - 112px);
   }
 
-  .exam li strong {
-    font-size: 15px;
+  /* Sized so that seven fit in a row. */
+  .poster ul {
+    --ring: clamp(32px, calc((100cqi - 24px) / 7), 46px);
+    gap: 4px;
   }
 
-  .exam li a > span:last-child {
-    min-width: 74px;
+  .ring {
+    width: var(--ring);
+    height: var(--ring);
+  }
+
+  .ring span {
+    font-size: 16px;
+  }
+
+  .reference {
+    justify-content: center;
+    width: var(--ring);
+    height: var(--ring);
+    padding: 0;
   }
 }

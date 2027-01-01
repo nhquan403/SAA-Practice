@@ -1,76 +1,131 @@
 .page {
-  --header-height: 72px;
-  --dock-height: 74px;
+  --header-height: 132px;
+  --dock-height: 96px;
+  --gutter: max(32px, calc((100% - 1296px) / 2));
+  position: relative;
   min-height: 100dvh;
-  padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--dock-height) + 24px + env(safe-area-inset-bottom));
+  background: var(--accent-tint);
+  isolation: isolate;
+}
+
+:root[data-theme='dark'] .page {
+  background: var(--bg);
 }
 
 .header {
   position: sticky;
   z-index: 20;
   top: 0;
-  padding: 0 max(24px, calc((100% - 760px) / 2)) 4px;
-  background: var(--bg);
+  padding: 0 var(--gutter);
+  background: var(--accent);
+}
+
+/* The color field behind the heading, with one big shape on it. */
+.field {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 372px;
+  background:
+    radial-gradient(circle at 88% 120%, var(--accent-lift) 0 230px, transparent 231px),
+    var(--accent);
 }
 
 .main {
-  max-width: 808px;
-  margin: 0 auto;
-  padding: 20px 24px 48px;
+  padding: 8px var(--gutter) 0;
 }
 
 .heading {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  color: var(--ink);
+}
+
+.heading p {
+  grid-column: 1 / -1;
+  font-weight: 600;
 }
 
 .heading h1 {
-  font-size: 26px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: clamp(56px, 7vw, 96px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
+.heading h1 b {
+  display: inline-block;
+  animation: number-in 0.4s var(--glide);
+}
+
 .heading h1 span {
-  color: var(--text-muted);
-  font-size: 0.7em;
-  font-weight: 500;
+  margin-left: 0.12em;
+  font-size: 0.36em;
+  letter-spacing: -0.02em;
 }
 
 .questions {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+  gap: 24px;
+}
+
+.page[data-view='list'] .questions {
+  max-width: 860px;
+  margin: 0 auto;
 }
 
 .questions > * {
-  scroll-margin-top: calc(var(--header-height) + 16px);
+  scroll-margin-top: calc(var(--header-height) + 20px);
 }
 
-.questions > * + * {
-  padding-top: 32px;
-  border-top: 2px solid var(--border);
+/* Opening a question slides its sheet in from the side it is on. */
+.page[data-view='focus'] .questions[data-motion='forward'] > * {
+  --from: 70px;
+  animation: sheet-in 0.45s var(--glide);
+}
+
+.page[data-view='focus'] .questions[data-motion='back'] > * {
+  --from: -70px;
+  animation: sheet-in 0.45s var(--glide);
 }
 
 .study {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  margin-top: 56px;
-  scroll-margin-top: calc(var(--header-height) + 16px);
+  gap: 12px;
+  margin-top: 48px;
+  scroll-margin-top: calc(var(--header-height) + 20px);
 }
 
 .source {
-  margin-top: 12px;
+  margin-top: 28px;
   color: var(--text-muted);
   font-size: 14px;
+  text-align: center;
 }
 
 .source a {
   color: inherit;
+}
+
+@keyframes number-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
 }
 
 /* Phones: the question starts right under the bar. Its number is in the dock,
@@ -79,21 +134,29 @@
   .page {
     --header-height: 50px;
     --dock-height: 54px;
+    --gutter: 0px;
+    /* Hides the slide's way in, which starts off screen. */
+    overflow-x: clip;
   }
 
-  .header {
-    padding: 0;
+  .field {
+    height: var(--header-height);
   }
 
   .main {
-    padding: 14px 16px 32px;
+    padding-top: 0;
   }
 
   .heading {
     display: none;
   }
 
+  .questions {
+    gap: 12px;
+  }
+
   .study {
-    margin-top: 40px;
+    margin: 32px 12px 0;
+    gap: 10px;
   }
 }

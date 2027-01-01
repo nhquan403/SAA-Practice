@@ -20,7 +20,7 @@ export function ExamResults({ ref, counts, total, passPercent, historyFailed, on
     <section ref={ref} className={styles.results} aria-label="Kết quả thi thử">
       <p className={styles.score}>{percent}%</p>
       <p>
-        <strong data-passed={passed}>{passed ? 'Đạt' : 'Chưa đạt'}</strong> (cần {passPercent}%). Đúng {counts.correct},
+        <strong>{passed ? 'Đạt' : 'Chưa đạt'}</strong> (cần {passPercent}%). Đúng {counts.correct},
         sai {counts.wrong.length}.
       </p>
       {counts.wrong.length > 0 && (

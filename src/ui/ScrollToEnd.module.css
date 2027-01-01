@@ -1,14 +1,14 @@
 .button {
   position: fixed;
   z-index: 10;
-  right: 16px;
-  bottom: calc(var(--dock-height, 0px) + 16px + env(safe-area-inset-bottom));
+  right: 20px;
+  bottom: calc(var(--dock-height, 0px) + 20px + env(safe-area-inset-bottom));
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   padding: 0;
-  border: 2px solid var(--border);
   border-radius: 50%;
-  background: var(--surface);
+  background: var(--solid);
+  color: var(--solid-text);
 }

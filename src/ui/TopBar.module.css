@@ -1,28 +1,77 @@
 .bar {
+  --theme-button: rgb(255 255 255 / 0.5);
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 60px;
-  background: var(--bg);
+  gap: 18px;
+  height: 72px;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.bar :focus-visible {
+  outline-color: var(--ink);
 }
 
 .home {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px 0 12px;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px 0 16px;
   border-radius: 999px;
-  background: var(--fill);
-  color: var(--text);
-  font-size: 15px;
+  background: #fff;
+  color: inherit;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.home:hover {
-  background: var(--border);
+.home svg {
+  transition: transform var(--spring);
+}
+
+.home:hover svg {
+  transform: translateX(-4px);
+}
+
+.exam {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pills {
+  display: flex;
+  gap: 4px;
+}
+
+.pills a {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--fast);
+}
+
+.pills a:hover {
+  background: rgb(255 255 255 / 0.5);
+}
+
+.pills [aria-current] {
+  background: var(--ink);
+  color: #fff;
 }
 
 .select {
@@ -30,53 +79,78 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  margin-right: auto;
+}
+
+.bar[data-pills='true'] .select {
+  display: none;
 }
 
 .select select {
+  width: 100%;
   min-width: 0;
-  max-width: 100%;
-  height: 44px;
-  padding: 0 34px 0 12px;
+  height: 48px;
+  padding: 0 38px 0 16px;
   border: 0;
-  border-radius: 12px;
-  background: var(--bg);
-  font-weight: 600;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.5);
+  font-size: 16px;
+  font-weight: 700;
   text-overflow: ellipsis;
   appearance: none;
 }
 
-.select select:hover {
-  background: var(--fill);
+/* The open list takes the system's background, not the bar's. */
+.select option {
+  background: #fff;
+  color: #17131f;
 }
 
 .select svg {
   position: absolute;
-  right: 10px;
+  right: 12px;
   pointer-events: none;
+}
+
+@media (max-width: 1000px) {
+  .pills {
+    display: none;
+  }
+
+  .bar[data-pills='true'] .select {
+    display: flex;
+  }
 }
 
 /* Phones, upright or sideways: the bar gives its height to the question. */
 @media (max-width: 760px), (max-height: 500px) {
   .bar {
+    --theme-button: transparent;
     gap: 2px;
     height: 46px;
     padding: 0 6px;
   }
 
   .home {
+    flex: none;
     justify-content: center;
-    width: 42px;
-    min-height: 42px;
+    width: 44px;
+    min-height: 44px;
     padding: 0;
-    background: none;
+    background: transparent;
   }
 
-  .home span {
+  .home span,
+  .exam {
     display: none;
   }
 
   .select {
     flex: 1;
+  }
+
+  .select select {
+    height: 44px;
+    padding-left: 6px;
+    background: transparent;
   }
 }

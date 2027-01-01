@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { quizHref, referenceHref } from '../app/router.ts'
+import { type CSSProperties, useState } from 'react'
+import { examTransition, quizHref, referenceHref } from '../app/router.ts'
 import { type Exam, exams } from '../content/catalog.ts'
 import type { QuizMeta } from '../content/schema.ts'
 import { useKeptScroll } from '../lib/useKeptScroll.ts'
@@ -8,111 +8,107 @@ import { Icon } from '../ui/Icon.tsx'
 import { ThemeButton } from '../ui/ThemeButton.tsx'
 import styles from './HomePage.module.css'
 
-interface QuizRow {
+interface QuizEntry {
   exam: Exam
   quiz: QuizMeta
   progress: Progress
 }
 
-function readRows(): QuizRow[] {
+const count = (n: number) => n.toLocaleString('vi-VN')
+
+function readEntries(): QuizEntry[] {
   return exams.flatMap((exam) =>
     exam.quizzes.map((quiz) => ({ exam, quiz, progress: readProgress(exam.id, quiz.id) })),
   )
 }
 
-function findLatest(rows: QuizRow[]): QuizRow | undefined {
-  return rows
-    .filter((row) => row.progress.answered > 0)
-    .reduce<QuizRow | undefined>(
-      (latest, row) => (latest && latest.progress.updatedAt >= row.progress.updatedAt ? latest : row),
+function findLatest(entries: QuizEntry[]): QuizEntry | undefined {
+  return entries
+    .filter((entry) => entry.progress.answered > 0)
+    .reduce<QuizEntry | undefined>(
+      (latest, entry) => (latest && latest.progress.updatedAt >= entry.progress.updatedAt ? latest : entry),
       undefined,
     )
 }
 
+const isUnfinished = ({ quiz, progress }: QuizEntry) => progress.answered < quiz.questionCount
+
 export function HomePage() {
   useKeptScroll('home')
   // Progress only changes inside a quiz, so reading it when home opens is enough.
-  const [rows] = useState(readRows)
-  const latest = findLatest(rows)
-  const [examId, setExamId] = useState(latest?.exam.id ?? exams[0]?.id)
-  const exam = exams.find((e) => e.id === examId)
+  const [entries] = useState(readEntries)
+  const latest = findLatest(entries)
+  const answered = entries.reduce((sum, { progress }) => sum + progress.answered, 0)
+  const total = entries.reduce((sum, { quiz }) => sum + quiz.questionCount, 0)
 
   return (
     <main className={styles.page}>
       <title>Ôn thi</title>
       <header className={styles.header}>
-        <h1>Chọn đề để ôn</h1>
-        <ThemeButton />
+        <h1>Hôm nay ôn gì?</h1>
+        <div className={styles.side}>
+          <p>
+            <strong>{count(answered)}</strong> / {count(total)} câu đã làm
+          </p>
+          <ThemeButton />
+          {latest && <Resume {...latest} />}
+        </div>
       </header>
 
-      {latest && <Resume {...latest} />}
-
-      {exams.length > 1 && (
-        <div className={styles.exams} role="group" aria-label="Kỳ thi">
-          {exams.map((e) => (
-            <button
-              key={e.id}
-              type="button"
-              data-accent={e.color}
-              aria-pressed={e.id === examId}
-              onClick={() => setExamId(e.id)}
-            >
-              {e.label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {exam && <ExamPanel exam={exam} rows={rows.filter((row) => row.exam === exam)} />}
+      <div className={styles.posters}>
+        {exams.map((exam, i) => (
+          <Poster key={exam.id} exam={exam} position={i} entries={entries.filter((entry) => entry.exam === exam)} />
+        ))}
+      </div>
     </main>
   )
 }
 
-function Resume({ exam, quiz, progress }: QuizRow) {
-  const finished = progress.answered === quiz.questionCount
+function Resume(entry: QuizEntry) {
+  const { exam, quiz, progress } = entry
   return (
     <a className={styles.resume} data-accent={exam.color} href={quizHref(exam.id, quiz.id)}>
       <span>
-        {finished ? 'Xem lại' : 'Làm tiếp'} {exam.label}, {quiz.title}
+        {isUnfinished(entry) ? 'Làm tiếp' : 'Xem lại'} {exam.label}, {quiz.title}
         <small>
-          Đã làm {progress.answered}/{quiz.questionCount} câu
+          {progress.answered}/{quiz.questionCount} câu
         </small>
       </span>
-      <Icon name="right" />
+      <i>
+        <Icon name="right" />
+      </i>
     </a>
   )
 }
 
-function ExamPanel({ exam, rows }: { exam: Exam; rows: QuizRow[] }) {
-  const questionCount = rows.reduce((sum, { quiz }) => sum + quiz.questionCount, 0)
+/** An exam as a poster. The whole poster opens the next unfinished quiz; the
+    numbered rings, which fill with progress, open each one. */
+function Poster({ exam, entries, position }: { exam: Exam; entries: QuizEntry[]; position: number }) {
+  const next = entries.find(isUnfinished) ?? entries[0]
+  const style = { '--position': position, ...examTransition(exam.id) } as CSSProperties
   return (
-    <section className={styles.exam} data-accent={exam.color}>
-      <header>
-        <div>
-          <h2>{exam.name}</h2>
-          <p>
-            {rows.length} đề, {questionCount.toLocaleString('vi-VN')} câu
-          </p>
-        </div>
-        {exam.cover && <img src={exam.cover} alt="" />}
-      </header>
-      <ul>
-        {rows.map(({ quiz, progress }) => (
+    <section className={styles.poster} data-accent={exam.color} style={style}>
+      {exam.cover && <img src={exam.cover} alt="" />}
+      <h2>{next ? <a href={quizHref(exam.id, next.quiz.id)}>{exam.name}</a> : exam.name}</h2>
+      <ul aria-label={`Các đề ${exam.label}`}>
+        {entries.map(({ quiz, progress }, i) => (
           <li key={quiz.id}>
-            <a href={quizHref(exam.id, quiz.id)}>
-              <strong>{quiz.title}</strong>
-              <span className={styles.meter} aria-hidden="true">
-                <i style={{ width: `${(100 * progress.answered) / quiz.questionCount}%` }} />
-              </span>
-              <span>{progress.answered > 0 ? `${progress.answered}/${quiz.questionCount} câu` : 'Chưa làm'}</span>
+            <a
+              className={styles.ring}
+              href={quizHref(exam.id, quiz.id)}
+              style={{ '--done': progress.answered / quiz.questionCount } as CSSProperties}
+              aria-label={`${quiz.title}, đã làm ${progress.answered}/${quiz.questionCount} câu`}
+              title={`${quiz.title}: ${progress.answered}/${quiz.questionCount} câu`}
+            >
+              <span>{i + 1}</span>
             </a>
           </li>
         ))}
         {exam.hasReference && (
           <li>
-            <a href={referenceHref(exam.id)}>
-              <strong>Tài liệu ôn tập</strong>
+            <a className={styles.reference} href={referenceHref(exam.id)} aria-label={`Tài liệu ${exam.label}`}>
               <Icon name="book" />
+              <span>Tài liệu</span>
             </a>
           </li>
         )}

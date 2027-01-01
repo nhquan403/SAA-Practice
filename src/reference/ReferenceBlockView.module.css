@@ -1,21 +1,29 @@
 .concepts {
   width: 100%;
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
   border-collapse: collapse;
   font-size: 15px;
 }
 
 .concepts th {
-  padding: 8px 12px;
-  background: var(--fill);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-soft);
   font-size: 13px;
   font-weight: 600;
   text-align: left;
 }
 
 .concepts td {
-  padding: 12px;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
+}
+
+.concepts tr:last-child td {
+  border-bottom: 0;
 }
 
 .concepts td:first-child {
@@ -24,7 +32,7 @@
 }
 
 .concepts td:last-child {
-  width: 130px;
+  width: 172px;
 }
 
 .sources {
@@ -67,7 +75,7 @@
   gap: 8px;
   padding: 16px 18px;
   border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 2px var(--border);
+  background: var(--note-tint);
   font-size: 15px;
 }
 
@@ -80,13 +88,22 @@
   margin-top: auto;
 }
 
+.traps .sources > * {
+  background: var(--surface);
+}
+
 .block {
-  margin-top: 28px;
+  margin-top: 16px;
+  padding: 24px 28px;
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .block h3 {
   margin-bottom: 8px;
-  font-size: 17px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .facts {
@@ -119,13 +136,13 @@
 
 .glossary {
   margin-top: 8px;
-  border-radius: var(--radius-sm);
-  background: var(--fill);
+  border-radius: 22px;
+  background: var(--surface);
 }
 
 .glossary summary {
-  min-height: 52px;
-  padding: 13px 18px;
+  min-height: 56px;
+  padding: 15px 22px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -136,7 +153,7 @@
 }
 
 .glossary dl {
-  padding: 0 18px 8px;
+  padding: 0 22px 10px;
 }
 
 /* Tables read as cards here: three columns do not fit a phone. */
@@ -148,7 +165,7 @@
   .concepts tr {
     display: grid;
     gap: 4px;
-    padding: 14px 0;
+    padding: 14px 16px;
     border-bottom: 1px solid var(--border);
   }
 
@@ -178,5 +195,13 @@
   .facts > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
+  }
+
+  .concepts tr:last-child {
+    border-bottom: 0;
+  }
+
+  .block {
+    padding: 18px 16px;
   }
 }

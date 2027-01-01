@@ -23,20 +23,24 @@ export function QuestionCard({ id, session, question, number, position, onPick, 
   const settled = isSettled(session, question.id)
   const multiple = question.correct.length > 1
   const mayExplain = question.explanation && (session.mode === 'practice' || session.submitted)
-  // With one question on the page, the dock offers the explanation once it is graded.
-  const showExplain = mayExplain && !(settled && position === undefined)
 
   return (
     <article id={id} className={styles.card} aria-label={`Câu Q${number}`}>
-      <p className={styles.meta}>
+      <header className={styles.header}>
         {position !== undefined && <strong>Câu {position}</strong>}
-        <span>Q{number}</span>
+        <span className={styles.number}>Q{number}</span>
         {question.topic && <span className={styles.topic}>{question.topic}</span>}
-        {multiple && <span className={styles.hint}>Chọn {question.correct.length} đáp án</span>}
-      </p>
+        {mayExplain && (
+          <button type="button" onClick={() => onExplain(question)}>
+            <Icon name="bulb" size={18} />
+            Giải thích
+          </button>
+        )}
+      </header>
+      {multiple && <p className={styles.hint}>Chọn {question.correct.length} đáp án</p>}
       <Html className={styles.text} html={question.text} />
 
-      <div className={styles.options} role={multiple ? 'group' : 'radiogroup'} aria-label="Các đáp án">
+      <div className={styles.options} data-multiple={multiple} role={multiple ? 'group' : 'radiogroup'} aria-label="Các đáp án">
         {session.optionOrder[question.id]?.map((option, i) => {
           const picked = pick.includes(option)
           const correct = question.correct.includes(option)
@@ -54,7 +58,7 @@ export function QuestionCard({ id, session, question, number, position, onPick, 
                 {letter(i)}
                 {mark && (
                   <i>
-                    <Icon name={mark === 'correct' ? 'check' : 'x'} size={11} />
+                    <Icon name={mark === 'correct' ? 'check' : 'x'} size={13} />
                   </i>
                 )}
               </span>
@@ -66,13 +70,6 @@ export function QuestionCard({ id, session, question, number, position, onPick, 
           )
         })}
       </div>
-
-      {showExplain && (
-        <button type="button" className={styles.explain} onClick={() => onExplain(question)}>
-          <Icon name="bulb" size={18} />
-          Xem giải thích
-        </button>
-      )}
     </article>
   )
 }

@@ -4,7 +4,6 @@ export type Theme = 'light' | 'dark'
 
 // index.html reads this key too, to set the theme before first paint.
 const STORAGE_KEY = 'practice:theme'
-const BAR_COLOR: Record<Theme, string> = { light: '#ffffff', dark: '#121018' }
 
 /** The theme lives on <html>; this is for the one button that shows and changes it. */
 export function useTheme(): [Theme, () => void] {
@@ -12,7 +11,11 @@ export function useTheme(): [Theme, () => void] {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLOR[theme])
+    // Color the area around mobile browser bars like the top of the page.
+    const top = document.querySelector('[data-page-top]') ?? document.body
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', getComputedStyle(top).backgroundColor)
   }, [theme])
 
   function toggle() {

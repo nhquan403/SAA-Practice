@@ -62,7 +62,7 @@ Với nguồn khác, tự viết file đề theo mẫu sau rồi thêm một dò
 
 2. Thêm từng đề như phần trên, với `--exam sap`.
 
-Khi có từ hai kỳ thi trở lên, trang chủ tự hiện nút chọn kỳ thi.
+Mỗi kỳ thi tự có một tấm thẻ lớn ở trang chủ, tô bằng màu đã chọn.
 
 ## Kiểm tra trước khi đẩy lên
 

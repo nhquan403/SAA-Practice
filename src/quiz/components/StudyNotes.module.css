@@ -9,15 +9,21 @@
 }
 
 .notes h3 {
-  margin-bottom: 12px;
-  font-size: 20px;
-  line-height: 1.35;
+  margin-bottom: 14px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .contents {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 0 16px;
+  gap: 0 24px;
+  padding: 14px 22px;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
 }
 
 .contents button {
@@ -54,7 +60,7 @@
 
 @media (max-width: 760px) {
   .notes h3 {
-    font-size: 17px;
+    font-size: 20px;
   }
 
   .wrong > li {

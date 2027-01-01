@@ -7,16 +7,16 @@
 }
 
 .refs button {
-  min-width: 52px;
+  min-width: 56px;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--border);
+  border-radius: 999px;
+  background: var(--refs-background, var(--fill));
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
+  transition: transform var(--spring);
 }
 
 .refs button:hover {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  transform: translateY(-3px);
 }

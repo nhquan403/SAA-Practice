@@ -3,6 +3,7 @@ import { quizKey } from '../content/catalog.ts'
 import { HomePage } from '../home/HomePage.tsx'
 import { QuizPage } from '../quiz/QuizPage.tsx'
 import { ReferencePage } from '../reference/ReferencePage.tsx'
+import styles from './App.module.css'
 import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { useRoute } from './router.ts'
 
@@ -16,7 +17,7 @@ export function App() {
     <div data-accent={exam.color}>
       {/* Keyed by page: each quiz gets its own state and its own chance to load. */}
       <ErrorBoundary key={key}>
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className={styles.loading} />}>
           {route.page === 'quiz' ? (
             <QuizPage exam={exam} meta={route.quiz} openQuestion={route.question} />
           ) : (

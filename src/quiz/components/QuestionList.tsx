@@ -1,6 +1,5 @@
 import { type ReactNode, useRef } from 'react'
 import type { Question } from '../../content/schema.ts'
-import { Icon } from '../../ui/Icon.tsx'
 import { scorePercent } from '../model/grading.ts'
 import { type QuestionStatus, type Session, statusOf, type Tally } from '../model/session.ts'
 import type { View } from '../useView.ts'
@@ -26,15 +25,6 @@ interface Props {
   children: ReactNode
 }
 
-export function QuestionListButton() {
-  return (
-    <button type="button" className={styles.open} popoverTarget={QUESTION_LIST_ID}>
-      <Icon name="grid" size={18} />
-      Câu hỏi
-    </button>
-  )
-}
-
 export function QuestionList({ session, questions, counts, passPercent, view, onOpen, onViewChange, children }: Props) {
   const ref = useRef<HTMLElement>(null)
   const close = () => ref.current?.hidePopover()
@@ -49,7 +39,7 @@ export function QuestionList({ session, questions, counts, passPercent, view, on
           Đã làm {counts.answered}/{total}
         </span>
       </header>
-      <p>
+      <p className={styles.score}>
         {scoreHidden
           ? 'Điểm hiện sau khi nộp bài'
           : `Điểm ${scorePercent(counts.correct, total)}%, đúng ${counts.correct}, sai ${counts.wrong.length} (cần ${passPercent}%)`}

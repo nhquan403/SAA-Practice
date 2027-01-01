@@ -1,12 +1,17 @@
-/* Design tokens. Each exam picks an accent with data-accent (see `color` in
-   src/content/schema.ts); text on an accent is always --ink, in both themes. */
+/* Design tokens. Each exam owns one vivid color, set with data-accent (see `color`
+   in src/content/schema.ts): --accent fills large areas, -lift draws shapes on
+   them, -tint colors pages and selections, -text is the hue as readable text.
+   Text on an accent is always --ink, in both themes. */
 :root {
   color-scheme: light;
   --font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Be Vietnam Pro', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
 
   --ink: #17131f;
   --bg: #ffffff;
+  /* Behind cards, where there is no accent tint. */
+  --bg-sunken: #f4f2f7;
   --surface: #ffffff;
   --fill: #f6f4f9;
   --border: #e5e1ec;
@@ -25,23 +30,32 @@
   --bad-vivid: #ff7a88;
   --note-tint: #fff3cf;
 
-  --radius: 20px;
-  --radius-sm: 14px;
-  --shadow: 0 16px 56px rgb(23 19 31 / 0.24);
+  /* The strongest surface: main buttons outside an accent, and the dock. */
+  --solid: #17131f;
+  --solid-text: #ffffff;
+  --dock: #17131f;
+
+  --radius: 28px;
+  --radius-sm: 16px;
+  --shadow: 0 1px 2px rgb(23 19 31 / 0.05), 0 18px 48px rgb(23 19 31 / 0.1);
+  --shadow-high: 0 24px 80px rgb(23 19 31 / 0.35);
   --fast: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  --spring: 0.3s cubic-bezier(0.2, 1.5, 0.4, 1);
+  --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-[data-accent='orange'] { --accent: #ff9838; --accent-tint: #fff0df; --accent-text: #994000; }
-[data-accent='blue'] { --accent: #6ea1ff; --accent-tint: #e7efff; --accent-text: #1b4bbd; }
-[data-accent='green'] { --accent: #2fd6a3; --accent-tint: #dcf9ef; --accent-text: #00664a; }
-[data-accent='pink'] { --accent: #ff90c2; --accent-tint: #ffe9f3; --accent-text: #a31459; }
-[data-accent='yellow'] { --accent: #ffd02e; --accent-tint: #fff6d3; --accent-text: #755200; }
+[data-accent='orange'] { --accent: #ff9838; --accent-lift: #ffb568; --accent-tint: #fff0df; --accent-text: #994000; }
+[data-accent='blue'] { --accent: #6ea1ff; --accent-lift: #96bbff; --accent-tint: #e7efff; --accent-text: #1b4bbd; }
+[data-accent='green'] { --accent: #2fd6a3; --accent-lift: #6be5c1; --accent-tint: #dcf9ef; --accent-text: #00664a; }
+[data-accent='pink'] { --accent: #ff90c2; --accent-lift: #ffb1d5; --accent-tint: #ffe9f3; --accent-text: #a31459; }
+[data-accent='yellow'] { --accent: #ffd02e; --accent-lift: #ffdf70; --accent-tint: #fff6d3; --accent-text: #755200; }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #121018;
+  --bg-sunken: #121018;
   --surface: #1e1a28;
-  --fill: #262131;
+  --fill: #15121d;
   --border: #373146;
   --control-border: #8d839f;
   --text: #f5f2fa;
@@ -56,10 +70,15 @@
   --bad-border: #a8485a;
   --note-tint: #352a10;
 
-  --shadow: 0 16px 56px rgb(0 0 0 / 0.7);
+  --solid: #f5f2fa;
+  --solid-text: #17131f;
+  --dock: #362f46;
+
+  --shadow: 0 18px 48px rgb(0 0 0 / 0.35);
+  --shadow-high: 0 24px 80px rgb(0 0 0 / 0.7);
 }
 
 [data-theme='dark'] [data-accent] {
   --accent-tint: color-mix(in srgb, var(--accent) 18%, #1e1a28);
-  --accent-text: color-mix(in srgb, var(--accent) 75%, #ffffff);
+  --accent-text: var(--accent-lift);
 }

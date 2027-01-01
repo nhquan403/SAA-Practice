@@ -1,0 +1,110 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 60px;
+  color: var(--ink);
+}
+
+.segments {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  height: 20px;
+}
+
+.segments i {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(23 19 31 / 0.16);
+  transition: height var(--spring);
+}
+
+.segments [data-status='answered'],
+.segments [data-status='correct'] {
+  background: var(--ink);
+}
+
+.segments [data-status='wrong'] {
+  background: #fff;
+}
+
+.segments [data-current] {
+  height: 20px;
+}
+
+.segments [data-current]:not([data-status='wrong']) {
+  background: var(--ink);
+}
+
+.score {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.score small {
+  font-size: 13px;
+}
+
+.score span {
+  margin-left: 10px;
+  font-weight: 700;
+}
+
+.score svg {
+  vertical-align: -2px;
+}
+
+.bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform var(--spring);
+}
+
+.bar button:hover {
+  transform: scale(1.05);
+}
+
+.bar button:focus-visible {
+  outline-color: var(--ink);
+}
+
+@media (max-width: 760px), (max-height: 500px) {
+  .bar,
+  .segments {
+    height: 4px;
+  }
+
+  .score,
+  .bar button {
+    display: none;
+  }
+
+  .segments {
+    gap: 0;
+  }
+
+  .segments i,
+  .segments [data-current] {
+    height: 4px;
+    border-radius: 0;
+  }
+
+  /* White would read as a gap in a line this thin. */
+  .segments [data-status='wrong'] {
+    background: #c3142f;
+  }
+}

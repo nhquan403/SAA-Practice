@@ -1,0 +1,5 @@
+/* The exam's color until its page is there. */
+.loading {
+  height: 100dvh;
+  background: var(--accent);
+}
