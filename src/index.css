@@ -1,5 +1,6 @@
-/* App shell: course navigation around the quiz frames. Colors, fonts and icons
-   come from public/shared/tokens.css, which the framed pages use too. */
+/* App shell: the poster wall (home) and the player around the quiz frames.
+   Colors, fonts and icons come from public/shared/tokens.css, which the framed
+   pages use too. */
 *,
 *::before,
 *::after {
@@ -14,11 +15,15 @@ body,
 
 body {
   margin: 0;
-  background: var(--bg-primary);
+  background: var(--bg-card);
   color: var(--text-primary);
   font-family: var(--font);
-  font-size: 15px;
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='dark'] body {
+  background: var(--bg-primary);
 }
 
 button,
@@ -26,203 +31,471 @@ select {
   font: inherit;
   color: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--text-primary);
+  outline-offset: 3px;
 }
 
 .app {
-  display: flex;
+  position: relative;
   height: 100%;
+  overflow: hidden;
 }
 
-/* ── Navigation: sidebar on wide screens ── */
-.sidebar {
-  flex: 0 0 256px;
-  display: grid;
-  grid-template: auto 1fr / 1fr auto;
-  align-items: center;
-  gap: 20px 8px;
-  padding: 18px 14px;
-  background: var(--bg-card);
-  border-right: 1px solid var(--border);
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-left: 6px;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.brand img {
-  display: block;
-}
-
-.course-select {
-  display: none;
-}
-
-.theme-toggle {
+.round-button {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  flex: none;
+  width: 48px;
+  height: 48px;
   border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 17px;
+  border-radius: 50%;
+  background: var(--bg-input);
+  font-size: 18px;
+  transition: transform 0.3s var(--spring);
 }
 
-.theme-toggle:hover {
-  background: var(--bg-card-hover);
+.round-button:hover {
+  transform: rotate(-20deg) scale(1.08);
+}
+
+/* ── Home ── */
+.home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 32px max(32px, calc((100% - 1480px) / 2));
+  overflow-y: auto;
+}
+
+.home-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.home h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(52px, 8.6vw, 132px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.home-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px 16px;
+  padding-bottom: 10px;
+}
+
+.home-side p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.home-side p strong {
   color: var(--text-primary);
 }
 
-.courses,
-.quiz-list {
+.home-side .round-button {
+  order: 1;
+}
+
+.resume {
+  order: 2;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 64px;
+  padding: 10px 14px 10px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--solid);
+  color: var(--solid-text);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.resume small {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.resume > .icon {
+  box-sizing: content-box;
+  width: 44px;
+  height: 44px;
+  background: var(--course);
+  -webkit-mask: none;
+  mask: none;
+  border-radius: 50%;
+  position: relative;
+  transition: transform 0.3s var(--spring);
+}
+
+.resume > .icon::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  background: var(--ink);
+  -webkit-mask: var(--icon-right) center / contain no-repeat;
+  mask: var(--icon-right) center / contain no-repeat;
+}
+
+.resume:hover > .icon {
+  transform: translateX(4px) scale(1.08);
+}
+
+.posters {
+  flex: 1;
+  display: grid;
+  grid-template: minmax(300px, 1.15fr) minmax(280px, 1fr) / repeat(12, 1fr);
+  gap: 18px;
+}
+
+.poster {
+  position: relative;
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 30px;
+  border-radius: 36px;
+  background: var(--course);
+  color: var(--ink);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  animation: poster-in 0.7s var(--glide) calc(var(--i) * 70ms) backwards;
+  transition: transform 0.5s var(--spring);
+}
+
+.poster-saa {
+  grid-column: span 7;
+}
+
+.poster-claude {
+  grid-column: span 5;
+}
+
+.poster:has(h2 button:hover) {
+  transform: scale(1.012);
+}
+
+.poster:has(h2 button:focus-visible) {
+  outline: 4px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+.poster h2 {
+  margin: 0;
+  max-width: 60%;
+  font-size: inherit;
+}
+
+.poster h2 button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 2.9vw, 46px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-align: left;
+  outline: none;
+}
+
+.poster-saa h2 button {
+  font-size: clamp(40px, 5vw, 78px);
+}
+
+.poster h2 button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.rings {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
+  pointer-events: none;
 }
 
-.courses {
-  grid-column: 1 / -1;
-  align-self: start;
+.rings button {
+  pointer-events: auto;
 }
 
-.course-link,
-.quiz-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
+/* The ink ring fills clockwise with the share of questions answered. */
+.ring {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
   border: 0;
-  border-radius: 10px;
-  background: transparent;
-  text-align: left;
-  transition: background-color var(--transition), color var(--transition);
+  border-radius: 50%;
+  background: conic-gradient(var(--ink) calc(var(--done) * 1turn), #fff 0);
+  transition: transform 0.3s var(--spring);
 }
 
-.course-link {
-  justify-content: space-between;
-  min-height: 44px;
-  padding: 0 10px;
-  color: var(--text-secondary);
+.ring span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ring:hover,
+.ring-reference:hover {
+  transform: translateY(-5px);
+}
+
+.ring:focus-visible,
+.ring-reference:focus-visible {
+  outline-color: var(--ink);
+}
+
+.ring-reference {
+  min-height: 50px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
   font-weight: 600;
+  transition: transform 0.3s var(--spring);
 }
 
-.course-link .icon {
-  color: var(--text-muted);
-  transform: rotate(-90deg);
-  transition: transform var(--transition);
+.ring-reference .icon {
+  display: none;
 }
 
-.course-open .course-link {
-  color: var(--text-primary);
-}
-
-.course-open .course-link .icon {
-  transform: none;
-}
-
-.quiz-list {
-  padding: 2px 0 12px 10px;
-}
-
-.quiz-link {
-  min-height: 40px;
-  padding: 0 12px;
-  color: var(--text-secondary);
-}
-
-.course-link:hover,
-.quiz-link:hover {
-  background: var(--bg-card-hover);
-  color: var(--text-primary);
-}
-
-.quiz-link[aria-current],
-.quiz-link[aria-current]:hover {
-  background: var(--accent-glow);
-  color: var(--accent-light);
-  font-weight: 600;
-}
-
-/* ── Navigation: top bar on narrow screens ── */
-@media (max-width: 899px) {
-  .app {
-    flex-direction: column;
+@container (max-width: 500px) {
+  .rings {
+    gap: 6px;
   }
 
-  .sidebar {
-    flex: none;
-    grid-template: auto auto / auto 1fr auto;
-    gap: 6px 10px;
-    padding: 8px 12px;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-    overflow: visible;
+  .ring {
+    width: clamp(38px, 12cqi, 48px);
+    height: clamp(38px, 12cqi, 48px);
   }
 
-  .brand {
+  .ring span {
+    width: calc(100% - 9px);
+    height: calc(100% - 9px);
+    font-size: 16px;
+  }
+
+  .ring-reference {
+    display: grid;
+    place-items: center;
+    width: clamp(38px, 12cqi, 48px);
+    min-height: 0;
+    height: clamp(38px, 12cqi, 48px);
     padding: 0;
+    border-radius: 50%;
   }
 
-  .brand span,
-  .course-link,
-  .course:not(.course-open) {
+  .ring-reference .icon {
+    display: inline-block;
+  }
+
+  .ring-reference-text {
     display: none;
   }
+}
 
-  .course-select {
-    display: block;
-    min-width: 0;
-    width: 100%;
-    max-width: 320px;
-    height: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--bg-card);
-    /* 16px keeps iOS from zooming in when the picker opens. */
-    font-size: 16px;
-    font-weight: 600;
-  }
+/* ── Poster art ── */
+.art {
+  position: absolute;
+  z-index: -1;
+  top: -6px;
+  right: -14px;
+  /* Ends above the row of rings, so neither ever covers the other. */
+  height: calc(100% - 92px);
+  aspect-ratio: 1;
+  overflow: visible;
+}
 
-  .courses {
-    min-width: 0;
-  }
+.poster-saa .art {
+  top: 0;
+  right: 0;
+  height: 100%;
+}
 
-  .quiz-list {
-    display: flex;
-    gap: 4px;
-    margin: 0 -12px;
-    /* Room for the focus ring, which the scroll box would clip. */
-    padding: 4px 12px;
-    scroll-padding-inline: 12px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
+.art * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
 
-  .quiz-link {
-    padding: 0 14px;
-    white-space: nowrap;
-  }
+.art-float { animation: float 5s ease-in-out infinite alternate; }
+.art-spin { animation: spin 40s linear infinite; }
+.art-cursor { animation: blink 1.1s steps(1) infinite; }
+.art-light { animation: blink 1.6s steps(1) calc(var(--n) * 0.35s) infinite; }
+.art-dot { animation: dot 1.5s ease-in-out calc(var(--n) * 0.18s) infinite; }
+
+.art-left,
+.art-right,
+.art-server,
+.art-arch,
+.art-drop {
+  transition: transform 0.6s var(--spring) calc(var(--n, 0) * 50ms);
+}
+
+.art-arch { transform-origin: bottom; }
+.art-drop { transform: rotate(14deg); }
+
+.poster:hover .art-left { transform: translateX(-16px); }
+.poster:hover .art-right { transform: translateX(16px); }
+.poster:hover .art-server { transform: translateX(calc((var(--n) - 1) * 22px)); }
+.poster:hover .art-arch { transform: scaleY(calc(1.1 - var(--n) * 0.03)); }
+.poster:hover .art-drop { transform: translateY(20px) rotate(0deg); }
+
+@keyframes poster-in {
+  from { opacity: 0; transform: translateY(60px) scale(0.96); }
+}
+
+@keyframes float {
+  from { transform: translateY(-7px); }
+  to { transform: translateY(7px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes blink {
+  50% { opacity: 0.15; }
+}
+
+@keyframes dot {
+  30% { transform: translateY(-14px); }
+  60% { transform: none; }
+}
+
+/* ── Player ── */
+.player {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--course);
+  color: var(--ink);
+  view-transition-name: course;
+}
+
+/* `visibility` keeps the frames' layout, and with it each quiz's scroll spot. */
+.player-hidden {
+  visibility: hidden;
+  view-transition-name: none;
+}
+
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 72px;
+  padding: 0 max(32px, calc((100% - 1296px) / 2));
+}
+
+.topbar :focus-visible {
+  outline-color: var(--ink);
+}
+
+.topbar .round-button {
+  background: rgb(255 255 255 / 0.5);
+}
+
+.home-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.home-button .icon {
+  transition: transform 0.3s var(--spring);
+}
+
+.home-button:hover .icon {
+  transform: translateX(-4px);
+}
+
+.topbar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quiz-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.quiz-pill {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 700;
+  transition: background-color var(--transition);
+}
+
+.quiz-pill:hover {
+  background: rgb(255 255 255 / 0.5);
+}
+
+.quiz-pill[aria-current] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.quiz-select {
+  display: none;
 }
 
 .stage {
   position: relative;
   flex: 1 1 auto;
-  min-width: 0;
   min-height: 0;
 }
 
@@ -233,6 +506,11 @@ select {
   width: 100%;
   height: 100%;
   border: 0;
+  transition: opacity 0.3s;
+}
+
+.frame-loading {
+  opacity: 0;
 }
 
 /* `visibility` rather than `display: none` on purpose: it keeps the frame's
@@ -242,10 +520,143 @@ select {
   visibility: hidden;
 }
 
+::view-transition-group(course) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.2, 1);
+}
+
+::view-transition-old(course),
+::view-transition-new(course) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* ── Smaller screens ── */
+@media (max-width: 1100px) {
+  .home-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .home-side {
+    justify-content: flex-start;
+  }
+
+  .posters {
+    flex: none;
+    grid-template: none / 1fr 1fr;
+    grid-auto-rows: 320px;
+  }
+
+  .poster,
+  .poster-claude {
+    grid-column: auto;
+  }
+
+  .poster-saa {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 860px) {
+  .posters {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .home {
+    gap: 20px;
+    padding: 18px 14px 28px;
+  }
+
+  .home-side .round-button {
+    position: absolute;
+    top: 18px;
+    right: 14px;
+  }
+
+  .home h1 {
+    max-width: 78%;
+    font-size: 54px;
+    text-wrap: balance;
+    white-space: normal;
+  }
+
+  .resume {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .home-side {
+    width: 100%;
+    padding: 0;
+  }
+
+  .posters {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 290px;
+    gap: 12px;
+  }
+
+  .poster {
+    padding: 22px;
+    border-radius: 30px;
+  }
+
+  .poster h2 button,
+  .poster-saa h2 button {
+    font-size: 36px;
+  }
+
+  .art,
+  .poster-saa .art {
+    top: 8px;
+    right: -14px;
+    height: calc(100% - 112px);
+  }
+
+  .topbar {
+    gap: 8px;
+    height: 62px;
+    padding: 0 14px;
+  }
+
+  .home-button-text,
+  .topbar-title,
+  .quiz-pills {
+    display: none;
+  }
+
+  .home-button {
+    width: 48px;
+    justify-content: center;
+    padding: 0;
+    flex: none;
+  }
+
+  .quiz-select {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation: none !important;
     transition: none !important;
   }
 }

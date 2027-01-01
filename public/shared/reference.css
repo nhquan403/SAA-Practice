@@ -17,6 +17,7 @@ html {
 }
 
 body {
+  position: relative;
   margin: 0;
   background: var(--bg);
   color: var(--text);
@@ -47,12 +48,12 @@ code,
 :not(.concept) > code {
   padding: 1px 5px;
   border-radius: 5px;
-  background: var(--accent-glow);
+  background: var(--course-tint);
   color: var(--accent-light);
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--text-primary);
   outline-offset: 2px;
 }
 
@@ -62,21 +63,39 @@ mark {
   border-radius: 3px;
 }
 
+/* The hero sits on the same field of course color as the quizzes. */
+body::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 440px;
+  background:
+    radial-gradient(circle at 92% 108%, var(--course-lift) 0 260px, transparent 261px),
+    radial-gradient(circle at 58% -30%, var(--course-lift) 0 200px, transparent 201px),
+    var(--course);
+}
+
 /* ── Layout and contents rail ── */
 .shell {
   display: flex;
   align-items: flex-start;
-  max-width: 1280px;
+  gap: 40px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
 }
 
 .rail {
   position: sticky;
-  top: 0;
-  flex: 0 0 256px;
-  height: 100dvh;
-  padding: 32px 16px 24px 0;
+  top: 16px;
+  flex: 0 0 290px;
+  max-height: calc(100dvh - 32px);
+  margin: 16px 0;
+  padding: 22px 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -86,24 +105,25 @@ mark {
   align-items: center;
   gap: 10px;
   padding: 0 10px 14px;
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 19px;
 }
 
 .rail-brand .mark {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--accent-glow);
-  color: var(--accent-light);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--course);
+  color: var(--ink);
   font-size: 13px;
   font-weight: 600;
 }
 
 #filter {
   width: 100%;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-sm);
+  min-height: 50px;
+  padding: 0 20px;
+  border: 2px solid var(--control-border);
+  border-radius: 999px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -116,7 +136,7 @@ mark {
 }
 
 #filter:focus {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--text-primary);
   outline-offset: 1px;
 }
 
@@ -144,7 +164,7 @@ mark {
   display: flex;
   gap: 10px;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: 12px;
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.45;
@@ -157,8 +177,8 @@ mark {
 }
 
 .rail nav a.active {
-  background: var(--accent-glow);
-  color: var(--accent-light);
+  background: var(--course);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -176,33 +196,34 @@ mark {
 main {
   flex: 1;
   min-width: 0;
-  max-width: 980px;
-  padding: 40px 0 80px 24px;
+  padding: 36px 0 80px;
 }
 
 /* ── Hero ── */
 .hero {
-  margin-bottom: 40px;
+  min-height: 404px;
+  margin-bottom: 48px;
+  color: var(--ink);
 }
 
 .hero .eyebrow {
   margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 15px;
+  font-weight: 600;
 }
 
 .hero h1 {
-  margin-bottom: 12px;
-  font-size: 34px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  max-width: 12em;
+  margin-bottom: 16px;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 5.4vw, 80px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
 
 .hero p {
   max-width: 68ch;
   margin: 0;
-  color: var(--text-secondary);
 }
 
 .hero .stats {
@@ -219,25 +240,22 @@ main {
 }
 
 .hero .stat b {
-  font-size: 24px;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero .stat span {
-  color: var(--muted);
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .howto {
-  padding: 16px 20px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-glow);
+  padding: 20px 26px;
+  border-radius: 20px;
+  background: #fff;
   font-size: 15px;
 }
 
 /* ── Topic sections ── */
 section.mod {
-  margin-bottom: 48px;
+  margin-bottom: 72px;
   scroll-margin-top: 20px;
 }
 
@@ -250,16 +268,19 @@ section.mod {
 
 .mod-head .n {
   color: var(--accent-light);
-  font-size: 18px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
 .mod-head h2 {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 .mod-desc {
@@ -269,7 +290,6 @@ section.mod {
 }
 
 .wrap-tbl {
-  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   overflow-x: auto;
@@ -420,7 +440,7 @@ ol.examtips li::before {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--accent-glow);
+  background: var(--course-tint);
   color: var(--accent-light);
   font-size: 13px;
   font-weight: 600;
@@ -439,7 +459,6 @@ ol.examtips li span {
 /* ── Glossary ── */
 details.gloss {
   margin-top: 10px;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   overflow: hidden;
@@ -519,11 +538,10 @@ footer.page-foot {
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 50%;
-  background: var(--surface);
-  color: var(--text-secondary);
-  box-shadow: var(--shadow);
+  background: var(--ink);
+  color: #fff;
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
@@ -535,8 +553,10 @@ footer.page-foot {
   visibility: visible;
 }
 
-.scroll-bottom-btn:hover {
-  background: var(--bg-card-hover);
+@media (max-width: 1240px) {
+  body::before {
+    height: 580px;
+  }
 }
 
 /* ── Small screens: the rail becomes a sticky bar, table rows become cards ── */
@@ -556,10 +576,11 @@ footer.page-foot {
 
   .rail {
     z-index: 5;
-    height: auto;
-    padding: 8px 16px 0;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
+    top: 0;
+    max-height: none;
+    margin: 0;
+    padding: 4px 16px 10px;
+    border-radius: 0 0 24px 24px;
     overflow: visible;
   }
 
@@ -616,12 +637,17 @@ footer.page-foot {
     padding: 24px 16px 64px;
   }
 
-  .hero h1 {
-    font-size: 27px;
+  body::before {
+    height: 740px;
   }
 
+  .hero h1 {
+    font-size: 42px;
+  }
+
+  .mod-head .n,
   .mod-head h2 {
-    font-size: 21px;
+    font-size: 27px;
   }
 
   .tips-grid {
@@ -692,6 +718,10 @@ footer.page-foot {
 }
 
 @media print {
+  body::before {
+    display: none;
+  }
+
   @page {
     size: A4 landscape;
     margin: 14mm 12mm;
