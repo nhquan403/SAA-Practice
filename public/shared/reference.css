@@ -562,7 +562,7 @@ footer.page-foot {
 /* ── Small screens: the rail becomes a sticky bar, table rows become cards ── */
 @media (max-width: 880px) {
   html {
-    scroll-padding-top: 130px;
+    scroll-padding-top: 72px;
   }
 
   section.mod {
@@ -579,8 +579,12 @@ footer.page-foot {
     top: 0;
     max-height: none;
     margin: 0;
-    padding: 4px 16px 10px;
-    border-radius: 0 0 24px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+    padding: 5px 12px;
+    border-radius: 0 0 18px 18px;
     overflow: visible;
   }
 
@@ -592,9 +596,8 @@ footer.page-foot {
   .rail-toggle {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    min-height: 44px;
+    gap: 6px;
+    min-height: 42px;
     padding: 0;
     border: 0;
     background: none;
@@ -612,9 +615,20 @@ footer.page-foot {
     transform: rotate(180deg);
   }
 
+  .search-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #filter {
+    min-height: 42px;
+    padding: 0 16px;
+    font-size: 16px;
+  }
+
   .filter-status {
-    min-height: 10px;
-    padding-bottom: 4px;
+    min-height: 0;
+    padding: 4px;
   }
 
   .filter-status:empty {
@@ -622,6 +636,7 @@ footer.page-foot {
   }
 
   .rail.open nav {
+    flex-basis: 100%;
     display: flex;
     max-height: 55dvh;
     padding-bottom: 12px;
@@ -642,12 +657,12 @@ footer.page-foot {
   }
 
   .hero h1 {
-    font-size: 42px;
+    font-size: 32px;
   }
 
   .mod-head .n,
   .mod-head h2 {
-    font-size: 27px;
+    font-size: 22px;
   }
 
   .tips-grid {
@@ -690,8 +705,12 @@ footer.page-foot {
     margin-top: 6px;
   }
 
+  .hero .stat b {
+    font-size: 28px;
+  }
+
   table.ref td.concept {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .trap {

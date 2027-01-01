@@ -157,7 +157,8 @@
     navHead.append(el('h2', '', 'Danh sách câu'), navCount)
     const grid = el('ol', 'qnav-grid')
     const viewToggle = el('button', 'qnav-view')
-    nav.append(navHead, grid, viewToggle)
+    const navScore = el('p', 'qnav-score')
+    nav.append(navHead, navScore, grid, viewToggle)
     const numbers = forms.map((_, i) => {
       const btn = el('button', '', String(i + 1))
       btn.addEventListener('click', () => {
@@ -179,6 +180,12 @@
     const dock = el('div', 'dock')
     const prevBtn = iconButton('dock-step', 'left', 'Câu trước (phím ←)')
     const nextBtn = iconButton('dock-step', 'right', 'Câu sau (phím →)')
+    // Phones have no room for the headline, bar and mode switch above the
+    // question: this opens the list sheet, which holds all of them.
+    const place = el('button', 'dock-place')
+    place.setAttribute('popovertarget', nav.id)
+    const translate = iconButton('dock-step dock-translate', 'translate', 'Dịch câu này')
+    translate.addEventListener('click', () => forms[current].querySelector('.question-vi-btn').click())
     const status = el('p', 'dock-status')
     status.setAttribute('role', 'status')
     const statusMain = el('strong')
@@ -186,8 +193,15 @@
     status.append(statusMain, statusSub)
     const why = el('button', 'dock-why', 'Giải thích')
     const primary = el('button', 'dock-primary')
-    dock.append(prevBtn, nextBtn, status, why, primary)
+    dock.append(prevBtn, place, nextBtn, translate, status, why, primary)
     body.append(dock)
+
+    const small = window.matchMedia('(max-width: 760px), (max-height: 500px)')
+    const modes = byId('mode-toggle-container')
+    const placeModes = () => (small.matches ? navScore.after(modes) : meta.after(modes))
+    small.addEventListener('change', placeModes)
+    placeModes()
+    modes.addEventListener('click', () => nav.matches(':popover-open') && nav.hidePopover())
 
     function firstBlank() {
       return forms.findIndex((_, i) => !picked(i))
@@ -202,7 +216,11 @@
         return { label: 'Câu tiếp', run: () => go(current + 1) }
       }
       const fresh = !isGraded(current) || (!examMode && gradedPick.get(current) !== picked(current))
-      if (fresh) return { label: 'Kiểm tra', run: check, disabled: !picked(current) }
+      if (fresh) {
+        const needed = forms[current].dataset.correctAnswers.split(',').length
+        const none = !picked(current)
+        return { label: none && needed > 1 ? `Chọn ${needed}` : 'Kiểm tra', run: check, disabled: none }
+      }
       if (last) {
         return {
           label: 'Ôn kiến thức',
@@ -239,7 +257,16 @@
         if (i === current) numbers[i].setAttribute('aria-current', 'true')
         else numbers[i].removeAttribute('aria-current')
       })
-      navCount.textContent = `${answered}/${total}`
+      navCount.textContent = `Đã làm ${answered}/${total}`
+      navScore.textContent =
+        examMode && !isSubmitted()
+          ? 'Điểm hiện sau khi nộp bài'
+          : `Điểm ${byId('current-score').textContent}%, đúng ${correct.size}, sai ${incorrect.size} (cần ${byId('pass-percent').textContent}%)`
+      place.textContent = `${current + 1}/${total}`
+      place.setAttribute('aria-label', `Câu ${current + 1} trên ${total}, mở danh sách câu`)
+      const vi = forms[current].querySelector('.question-vi-btn')
+      translate.hidden = !vi
+      translate.setAttribute('aria-pressed', String(vi?.getAttribute('aria-pressed') === 'true'))
 
       const action = primaryAction()
       primary.textContent = action.label

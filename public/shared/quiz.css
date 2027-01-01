@@ -825,6 +825,18 @@ body.focus-view main {
   cursor: not-allowed;
 }
 
+/* Phone-only controls; see "Small screens". */
+.dock-place,
+.qnav-score {
+  display: none;
+}
+
+@media (min-width: 761px) and (min-height: 501px) {
+  .dock-translate {
+    display: none;
+  }
+}
+
 /* ── Exam mode ── */
 body.exam-mode .question-actions,
 body.exam-mode:not(.exam-submitted) .explanation-btn:not(.question-vi-btn) {
@@ -1413,9 +1425,9 @@ li.knowledge-key {
 }
 
 /* ── Small screens ── */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) {
   :root {
-    --bar-height: 56px;
+    --bar-height: 52px;
     --gutter: 14px;
     --radius: 24px;
   }
@@ -1455,7 +1467,7 @@ li.knowledge-key {
   }
 
   .question-headline {
-    font-size: 52px;
+    font-size: 40px;
   }
 
   body.focus-view #quiz-title {
@@ -1471,9 +1483,15 @@ li.knowledge-key {
     font-size: 14px;
   }
 
+  /* Lives in the list sheet here (quiz-ui.js moves it). */
   #mode-toggle-container {
     position: static;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
+    background: var(--bg-input);
+  }
+
+  .mode-btn:not(.mode-btn-active) {
+    color: var(--text-primary);
   }
 
   .mode-btn {
@@ -1484,8 +1502,8 @@ li.knowledge-key {
   }
 
   .single-question-container {
-    gap: 16px;
-    padding: 20px 16px;
+    gap: 14px;
+    padding: 16px;
   }
 
   .question-tools {
@@ -1497,61 +1515,172 @@ li.knowledge-key {
   }
 
   .question-text {
-    font-size: 17px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .question-text p + p {
+    margin-top: 10px;
+  }
+
+  .options-container {
+    gap: 8px;
+  }
+
+  .question-lable {
+    border-radius: 16px;
   }
 
   .question-lable label {
-    min-height: 60px;
-    padding: 17px 12px 17px 60px;
-    font-size: 15px;
+    min-height: 46px;
+    padding: 11px 12px 11px 46px;
+    font-size: 14px;
+    line-height: 1.5;
   }
 
   .question-lable::before,
   .question-lable input {
-    top: 11px;
-    left: 11px;
-    width: 38px;
-    height: 38px;
+    top: 9px;
+    left: 9px;
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .question-lable:has([type='checkbox'])::before {
+    border-radius: 10px;
   }
 
   .question-lable.correct-answer::after,
   .question-lable.incorrect-answer::after {
-    top: 6px;
-    left: 36px;
+    top: 4px;
+    left: 26px;
+    width: 18px;
+    height: 18px;
+    background-size: 11px;
+  }
+
+  /* "Dịch" already translates every option; its own button per option would
+     narrow all of them. */
+  .option-vi-btn {
+    display: none;
+  }
+
+  .question-text-vi {
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.55;
   }
 
   .option-vi {
-    padding-left: 18px;
+    margin-top: -4px;
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 1.5;
   }
 
-  .option-vi-btn {
-    margin: 8px 4px 0 0;
+  /* One question on a phone: nothing above it but a hairline of progress, and
+     the sheet runs edge to edge. */
+  body.focus-view {
+    --bar-height: 4px;
+    --gutter: 0px;
   }
 
-  .dock {
-    bottom: 12px;
-    width: calc(100% - 20px);
-    padding: 7px;
-    gap: 5px;
+  body.focus-view::before,
+  body.focus-view #quiz-meta-container,
+  body.focus-view #score-stats-container > :not(.segments) {
+    display: none;
+  }
+
+  body.focus-view #score-stats-container {
+    padding: 0;
+  }
+
+  body.focus-view .segments {
+    height: 4px;
+    margin: 0;
+    gap: 0;
+  }
+
+  body.focus-view .segments i {
+    height: 4px;
+    border-radius: 0;
+  }
+
+  /* White would read as a gap in a line this thin. */
+  body.focus-view .segments [data-state='wrong'] {
+    background: #c3142f;
+  }
+
+  body.focus-view main {
+    padding: var(--bar-height) 0 calc(72px + env(safe-area-inset-bottom));
+  }
+
+  body.focus-view .single-question-container {
+    border-radius: 0 0 24px 24px;
+    box-shadow: none;
+  }
+
+  /* Reference code and tools go below the answers. */
+  body.focus-view .question-header {
+    order: 1;
+  }
+
+  body.focus-view :is(#exam-results, #knowledge-summary, #wronganswers-summary, #exam-history-summary) {
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+
+  /* ── Dock: a slim strip on the bottom edge instead of a floating pill ── */
+  .dock,
+  .just-graded .dock {
+    left: 0;
+    bottom: 0;
+    gap: 4px;
+    width: 100%;
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    animation: none;
   }
 
   .dock button {
-    min-height: 48px;
-    font-size: 15px;
+    min-height: 44px;
+    font-size: 14px;
   }
 
   .dock-step {
-    width: 46px;
+    width: 40px;
+    background: transparent;
+  }
+
+  .dock-translate[aria-pressed='true'] {
+    background: var(--course);
+    color: var(--ink);
+  }
+
+  .dock-place {
+    display: block;
+    padding: 0 12px;
+    background: rgb(255 255 255 / 0.16);
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dock:is([data-result='correct'], [data-result='wrong']) .dock-place {
+    background: rgb(23 19 31 / 0.12);
   }
 
   .dock-status {
-    padding: 0 6px;
+    padding: 0 4px;
   }
 
   .dock-status strong {
-    font-size: 16px;
+    font-size: 14px;
   }
 
+  .dock:not([data-result='correct'], [data-result='wrong']) .dock-status strong,
   .dock-status span {
     display: none;
   }
@@ -1564,15 +1693,37 @@ li.knowledge-key {
     padding: 0 18px;
   }
 
-  /* Once there is a result, "Câu tiếp" covers the arrow's job. */
-  .dock[data-result='correct'] .dock-step,
-  .dock[data-result='wrong'] .dock-step {
+  /* With a result showing, "Câu tiếp" and the list cover the arrows' job. */
+  .dock:is([data-result='correct'], [data-result='wrong']) .dock-step {
     display: none;
   }
 
-  .dock[data-result='correct'] .dock-status,
-  .dock[data-result='wrong'] .dock-status {
-    padding-left: 16px;
+  .qnav-head h2 {
+    font-size: 18px;
+  }
+
+  .qnav-grid button {
+    font-size: 14px;
+  }
+
+  #modal-content {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  #modal-content :is(h1, h2, h3) {
+    font-size: 20px;
+  }
+
+  .qnav-score {
+    display: block;
+    margin-bottom: 14px;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  .qnav-head {
+    margin-bottom: 4px;
   }
 
   #exam-results,
@@ -1604,6 +1755,34 @@ li.knowledge-key {
 
   #modal-content {
     padding: 0 20px 28px;
+  }
+}
+
+@media (max-width: 360px) {
+  .mode-btn .icon {
+    display: none;
+  }
+
+  .dock {
+    gap: 2px;
+  }
+
+  .dock button,
+  .dock-status strong {
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+
+  .dock-place {
+    padding: 0 8px;
+  }
+
+  .dock-why {
+    padding: 0 4px;
+  }
+
+  .dock-primary {
+    padding: 0 12px;
   }
 }
 

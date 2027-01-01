@@ -581,7 +581,7 @@ select {
 
   .home h1 {
     max-width: 78%;
-    font-size: 54px;
+    font-size: 40px;
     text-wrap: balance;
     white-space: normal;
   }
@@ -598,7 +598,7 @@ select {
 
   .posters {
     grid-template-columns: 1fr;
-    grid-auto-rows: 290px;
+    grid-auto-rows: 230px;
     gap: 12px;
   }
 
@@ -609,7 +609,7 @@ select {
 
   .poster h2 button,
   .poster-saa h2 button {
-    font-size: 36px;
+    font-size: 28px;
   }
 
   .art,
@@ -618,11 +618,14 @@ select {
     right: -14px;
     height: calc(100% - 112px);
   }
+}
 
+/* Phones, upright or sideways: the bar gives its height to the question. */
+@media (max-width: 760px), (max-height: 500px) {
   .topbar {
-    gap: 8px;
-    height: 62px;
-    padding: 0 14px;
+    gap: 4px;
+    height: 46px;
+    padding: 0 6px;
   }
 
   .home-button-text,
@@ -631,9 +634,17 @@ select {
     display: none;
   }
 
+  .topbar .round-button {
+    width: 42px;
+    height: 42px;
+    background: transparent;
+  }
+
   .home-button {
-    width: 48px;
+    width: 42px;
+    min-height: 42px;
     justify-content: center;
+    background: transparent;
     padding: 0;
     flex: none;
   }
@@ -642,13 +653,17 @@ select {
     display: block;
     flex: 1;
     min-width: 0;
-    height: 48px;
-    padding: 0 16px;
+    height: 42px;
+    padding: 0 6px;
     border: 0;
-    border-radius: 999px;
-    background: var(--ink);
-    color: #fff;
-    font-weight: 600;
+    background: transparent;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .quiz-select option {
+    background: #fff;
+    color: #17131f;
   }
 }
 
