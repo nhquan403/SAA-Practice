@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 0 400 400">
+  <style>
+    .head { animation: float 5s ease-in-out infinite alternate; }
+    .eye { animation: blink 4s infinite; transform-box: fill-box; transform-origin: center; }
+    .spark { animation: twinkle 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+    @keyframes float { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
+    @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+    @keyframes twinkle { from { transform: scale(0.75); } to { transform: scale(1.1); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="292" cy="150" r="138" fill="#9dc0ff"/>
+  <path d="M132 400v-22a66 66 0 0 1 66-66h98a66 66 0 0 1 66 66v22z" fill="#17131f"/>
+  <g fill="#9dc0ff">
+    <rect x="205" y="346" width="84" height="10" rx="5"/>
+    <rect x="205" y="368" width="52" height="10" rx="5"/>
+  </g>
+  <g class="head">
+    <rect x="240" y="62" width="14" height="50" fill="#17131f"/>
+    <circle cx="247" cy="56" r="20" fill="#fff"/>
+    <rect x="96" y="172" width="40" height="70" rx="20" fill="#17131f"/>
+    <rect x="358" y="172" width="40" height="70" rx="20" fill="#17131f"/>
+    <rect x="118" y="104" width="258" height="196" rx="70" fill="#fff"/>
+    <rect x="148" y="146" width="198" height="112" rx="52" fill="#17131f"/>
+    <g fill="#9dc0ff">
+      <rect class="eye" x="190" y="180" width="24" height="42" rx="12"/>
+      <rect class="eye" x="280" y="180" width="24" height="42" rx="12"/>
+    </g>
+  </g>
+  <path class="spark" d="M384 22c5 24 13 32 37 37-24 5-32 13-37 37-5-24-13-32-37-37 24-5 32-13 37-37z" fill="#17131f"/>
+</svg>
