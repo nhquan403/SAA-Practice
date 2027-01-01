@@ -10,8 +10,6 @@
 
   --ink: #17131f;
   --bg: #ffffff;
-  /* Behind cards, where there is no accent tint. */
-  --bg-sunken: #f4f2f7;
   --surface: #ffffff;
   --fill: #f6f4f9;
   --border: #e5e1ec;
@@ -28,7 +26,6 @@
   --bad-tint: #ffe5e7;
   --bad-border: #ff8c98;
   --bad-vivid: #ff7a88;
-  --note-tint: #fff3cf;
 
   /* The strongest surface: main buttons outside an accent, and the dock. */
   --solid: #17131f;
@@ -53,7 +50,6 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #121018;
-  --bg-sunken: #121018;
   --surface: #1e1a28;
   --fill: #15121d;
   --border: #373146;
@@ -68,7 +64,6 @@
   --bad: #ffa1ab;
   --bad-tint: #421d28;
   --bad-border: #a8485a;
-  --note-tint: #352a10;
 
   --solid: #f5f2fa;
   --solid-text: #17131f;

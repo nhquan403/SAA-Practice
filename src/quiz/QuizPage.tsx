@@ -1,6 +1,6 @@
 import { use, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { examTransition, quizHref, replaceAddress } from '../app/router.ts'
-import { type Exam, hasNotes, loadQuiz, quizKey } from '../content/catalog.ts'
+import { examTransition, homeHref, navigate, quizHref } from '../app/router.ts'
+import { type Exam, loadQuiz, quizKey } from '../content/catalog.ts'
 import type { Question, QuizMeta } from '../content/schema.ts'
 import { Disclosure } from '../ui/Disclosure.tsx'
 import { ScrollToEnd } from '../ui/ScrollToEnd.tsx'
@@ -13,7 +13,6 @@ import { ModeSwitch } from './components/ModeSwitch.tsx'
 import { ProgressBar } from './components/ProgressBar.tsx'
 import { QuestionCard } from './components/QuestionCard.tsx'
 import { QuestionList } from './components/QuestionList.tsx'
-import { StudyNotes } from './components/StudyNotes.tsx'
 import { throwConfetti } from './confetti.ts'
 import { isCorrect, scorePercent } from './model/grading.ts'
 import { nextStep } from './model/nextStep.ts'
@@ -26,13 +25,11 @@ import { useView } from './useView.ts'
 interface Props {
   exam: Exam
   meta: QuizMeta
-  /** Permanent number of a question to open at, from a link. */
-  openQuestion: number | undefined
 }
 
 const cardId = (questionId: string) => `question-${questionId}`
 
-export function QuizPage({ exam, meta, openQuestion }: Props) {
+export function QuizPage({ exam, meta }: Props) {
   const quiz = use(loadQuiz(exam.id, meta.id))
   const quizSession = useQuizSession(exam, meta, quiz)
   const { session, streak, historySave, pick, check, goTo, submit, setMode, restart } = quizSession
@@ -40,7 +37,6 @@ export function QuizPage({ exam, meta, openQuestion }: Props) {
   const [explained, setExplained] = useState<Question>()
   // What to animate: the way to the question just opened, or its fresh grade.
   const [motion, setMotion] = useState<'forward' | 'back' | 'graded'>()
-  const studyRef = useRef<HTMLDivElement>(null)
   const resultsRef = useRef<HTMLElement>(null)
 
   /** The questions as shown, with their permanent numbers. */
@@ -88,8 +84,11 @@ export function QuizPage({ exam, meta, openQuestion }: Props) {
       case 'submit':
         submit()
         break
-      case 'study':
-        studyRef.current?.scrollIntoView()
+      case 'results':
+        resultsRef.current?.scrollIntoView()
+        break
+      case 'home':
+        navigate(homeHref)
     }
   }
 
@@ -102,19 +101,9 @@ export function QuizPage({ exam, meta, openQuestion }: Props) {
     },
   })
 
-  // Start at the question asked for by a link, or where the reader stopped. The
-  // number then leaves the address, so following the same link again works.
-  const arrive = useEffectEvent(() => {
-    if (openQuestion === undefined) show(session.currentId)
-    else {
-      show(quiz.questions[openQuestion - 1]?.id ?? session.currentId)
-      replaceAddress(quizHref(exam.id, meta.id))
-    }
-  })
+  // Start where the reader stopped, also after switching between the two views.
+  const arrive = useEffectEvent(() => show(session.currentId))
   useLayoutEffect(() => arrive(), [view])
-  useEffect(() => {
-    if (openQuestion !== undefined) arrive()
-  }, [openQuestion])
 
   // In the full list, the question under the reader's eyes is the current one.
   const onSeen = useEffectEvent((id: string) => goTo(id))
@@ -202,10 +191,7 @@ export function QuizPage({ exam, meta, openQuestion }: Props) {
           />
         )}
 
-        <div ref={studyRef} className={styles.study}>
-          {hasNotes(exam.id, meta.id) && (
-            <StudyNotes examId={exam.id} quizId={meta.id} onOpenQuestion={openNumber} />
-          )}
+        <div className={styles.after}>
           <Disclosure icon="history" title="Lịch sử thi thử">
             <AttemptHistory key={historySave} quizId={quizKey(exam.id, meta.id)} onOpenQuestion={openNumber} />
           </Disclosure>
