@@ -13,6 +13,31 @@
       "id": "quiz-1",
       "title": "Quiz 1",
       "questionCount": 65
+    },
+    {
+      "id": "quiz-2",
+      "title": "Quiz 2",
+      "questionCount": 65
+    },
+    {
+      "id": "quiz-3",
+      "title": "Quiz 3",
+      "questionCount": 65
+    },
+    {
+      "id": "quiz-4",
+      "title": "Quiz 4",
+      "questionCount": 65
+    },
+    {
+      "id": "quiz-5",
+      "title": "Quiz 5",
+      "questionCount": 65
+    },
+    {
+      "id": "quiz-6",
+      "title": "Quiz 6",
+      "questionCount": 65
     }
   ]
 }
