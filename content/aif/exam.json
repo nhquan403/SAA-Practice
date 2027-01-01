@@ -1,0 +1,18 @@
+{
+  "label": "AWS AIF",
+  "name": "AWS Certified AI Practitioner",
+  "color": "blue",
+  "passPercent": 70,
+  "order": 2,
+  "source": {
+    "name": "tainguyensieure.com",
+    "url": "https://tainguyensieure.com"
+  },
+  "quizzes": [
+    {
+      "id": "quiz-1",
+      "title": "Quiz 1",
+      "questionCount": 65
+    }
+  ]
+}
